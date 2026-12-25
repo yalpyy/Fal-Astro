@@ -8,7 +8,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app.dart';
 import 'env/env.dart';
 import 'data/services/notification_service.dart';
-import 'core/services/ad_service.dart';
 import 'core/services/purchase_service.dart';
 import 'core/services/push_notification_service.dart';
 
@@ -48,11 +47,6 @@ void main() async {
       } catch (e) {
         debugPrint('Push bildirimleri kapalı: $e');
       }
-    }
-
-    // Initialize Google Mobile Ads (only on mobile)
-    if (!kIsWeb) {
-      await AdService.instance.initialize();
     }
   } else {
     debugPrint('Running in demo mode - Supabase not configured');

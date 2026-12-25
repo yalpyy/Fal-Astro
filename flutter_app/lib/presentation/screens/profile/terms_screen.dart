@@ -43,7 +43,7 @@ class TermsScreen extends StatelessWidget {
                               ),
                         ),
                         Text(
-                          'Son güncelleme: 1 Şubat 2024',
+                          'Taslak metin, yayından önce hukukçu kontrol edecek',
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                 color: colorScheme.onSurfaceVariant,
                               ),
@@ -61,23 +61,23 @@ class TermsScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.amber.shade50,
+                color: const Color(0xFF2E2170),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.amber.shade200),
+                border: Border.all(color: const Color(0xFFFFD76A)),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(
                     Icons.warning_amber,
-                    color: Colors.amber.shade700,
+                    color: const Color(0xFFFFD76A),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       'Fal & Astro uygulaması yalnızca eğlence amaçlıdır. Sunulan yorumlar bilimsel veya tıbbi tavsiye niteliği taşımaz.',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Colors.amber.shade900,
+                            color: const Color(0xFFFFD76A),
                             fontWeight: FontWeight.w500,
                           ),
                     ),

@@ -74,6 +74,10 @@ dependencies:
 
   # Satın alma
   purchases_flutter: ^8.1.0
+  facebook_app_events: ^0.28.0
+  app_tracking_transparency: ^2.0.7
+  firebase_analytics: ^10.8.9
+  tiktok_events_sdk: ^1.1.5
 
 dev_dependencies:
   flutter_test:

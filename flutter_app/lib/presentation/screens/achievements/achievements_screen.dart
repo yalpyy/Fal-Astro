@@ -52,6 +52,9 @@ class AchievementsScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Hata: $e')),
         data: (achievements) {
+          if (achievements.isEmpty) {
+            return const Center(child: Text('Henüz başarı eklenmedi.'));
+          }
           final userAchievements = userAchievementsAsync.valueOrNull ?? [];
           final earnedCount = userAchievements.length;
           final totalPoints = achievements
@@ -109,7 +112,7 @@ class AchievementsScreen extends ConsumerWidget {
                               ),
                         ),
                         Text(
-                          '${((earnedCount / achievements.length) * 100).toInt()}%',
+                          '${(earnedCount * 100 / achievements.length).round()}%',
                           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.bold,
                                 color: colorScheme.primary,

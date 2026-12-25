@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
+import 'marketing_service.dart';
 
 /// Ekranda gösterilen satış teklifi. [package] yoksa örnek veridir.
 class StoreOffer {
@@ -98,6 +100,12 @@ class PurchaseService {
     if (!_ready || package == null) return _unavailable;
     try {
       await Purchases.purchasePackage(package);
+      final product = package.storeProduct;
+      unawaited(MarketingService.instance.purchase(
+        productId: product.identifier,
+        price: product.price,
+        currency: product.currencyCode,
+      ));
       return 'Satın alma tamamlandı.';
     } on PlatformException catch (e) {
       return PurchasesErrorHelper.getErrorCode(e) ==

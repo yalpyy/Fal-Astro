@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/errors/failures.dart';
+import '../../core/services/marketing_service.dart';
 import '../../core/services/purchase_service.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../env/env.dart';
@@ -243,6 +244,16 @@ final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
     if (id == linked) return;
     linked = id;
     PurchaseService.instance.setUser(id);
+
+    // Apple ve Google'da kayıt ile giriş aynı adım; yeni hesap yaşından anlaşılır
+    final user = state.user;
+    final created = DateTime.tryParse(user?.createdAt ?? '');
+    if (id != null &&
+        created != null &&
+        DateTime.now().difference(created).inMinutes < 2) {
+      MarketingService.instance
+          .signUp(user?.appMetadata['provider'] as String? ?? 'email');
+    }
   });
   ref.onDispose(remove);
   return notifier;

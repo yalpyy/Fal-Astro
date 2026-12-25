@@ -43,7 +43,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
                               ),
                         ),
                         Text(
-                          'Son güncelleme: 1 Şubat 2024',
+                          'Taslak metin, yayından önce hukukçu kontrol edecek',
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                 color: colorScheme.onSurfaceVariant,
                               ),
@@ -68,7 +68,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
 • Fal fotoğrafları (fal yorumlama)
 • Rüya metinleri (rüya yorumlama)
 
-Bu veriler yalnızca uygulama içi hizmetler için kullanılır ve üçüncü taraflarla paylaşılmaz.''',
+Bu veriler falını ve yorumlarını hazırlamak için kullanılır. Fincan fotoğrafın, yalnızca gönderirken ayrıca onay verirsen yapay zekâ hizmetine iletilir.''',
             ),
 
             _buildSection(
@@ -81,7 +81,7 @@ Bu veriler yalnızca uygulama içi hizmetler için kullanılır ve üçüncü ta
 • Uygulama deneyimini iyileştirmek
 • Teknik sorunları çözmek
 
-Verileriniz yapay zeka modelleri tarafından işlenir ancak bu işlem anlık olup veriler saklanmaz.''',
+Yorumlar yapay zekâ ile hazırlanır. Gönderdiğin fallar ve sonuçları, geçmişinde görebilmen için hesabında saklanır.''',
             ),
 
             _buildSection(
@@ -89,12 +89,16 @@ Verileriniz yapay zeka modelleri tarafından işlenir ancak bu işlem anlık olu
               'Veri Güvenliği',
               '''Verilerinizin güvenliği bizim için önceliktir:
 
-• Tüm veriler şifreli olarak saklanır
-• SSL/TLS ile güvenli iletişim
-• Düzenli güvenlik denetimleri
-• Erişim kontrollü veritabanları
+• Uygulama ile sunucu arasındaki iletişim şifrelidir
+• Veritabanına erişim yetkiyle sınırlıdır''',
+            ),
 
-Row Level Security (RLS) ile yalnızca kendi verilerinize erişebilirsiniz.''',
+            _buildSection(
+              context,
+              'Reklam ve Ölçüm',
+              '''İzleme izni verirsen üyelik ve satın alma bilgisi, reklamların ne kadar işe yaradığını ölçmek için Meta (Facebook), TikTok ve Google ile paylaşılır. İzin vermezsen paylaşılmaz.
+
+Fal içeriğin, fotoğrafların, rüya metinlerin, e-postan ve doğum bilgilerin reklam şirketlerine gönderilmez. İznini telefonunun ayarlarından geri alabilirsin.''',
             ),
 
             _buildSection(
@@ -109,17 +113,6 @@ Row Level Security (RLS) ile yalnızca kendi verilerinize erişebilirsiniz.''',
 • Veri taşınabilirliği hakkı
 
 Bu haklarınızı kullanmak için uygulama içinden hesabınızı silebilir veya bizimle iletişime geçebilirsiniz.''',
-            ),
-
-            _buildSection(
-              context,
-              'Çerezler ve Analitik',
-              '''Uygulamamız şunları kullanabilir:
-
-• Firebase Analytics (anonim kullanım istatistikleri)
-• Crash raporlama (hata tespiti)
-
-Bu veriler anonim olarak toplanır ve kişisel bilgilerinizle ilişkilendirilmez.''',
             ),
 
             _buildSection(

@@ -59,7 +59,7 @@ class AboutScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Fal & Astro',
+                    'Fal Astro',
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: colorScheme.onPrimaryContainer,
@@ -116,49 +116,6 @@ class AboutScreen extends StatelessWidget {
             ),
 
             const SizedBox(height: 32),
-
-            // Tech stack
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.code,
-                        color: colorScheme.primary,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Teknolojiler',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      _buildTechChip(context, 'Flutter'),
-                      _buildTechChip(context, 'Supabase'),
-                      _buildTechChip(context, 'OpenAI'),
-                      _buildTechChip(context, 'Firebase'),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 24),
 
             // Contact & Links
             ListTile(
@@ -238,23 +195,6 @@ class AboutScreen extends StatelessWidget {
         ),
         subtitle: Text(description),
       ),
-    );
-  }
-
-  Widget _buildTechChip(BuildContext context, String label) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Chip(
-      label: Text(
-        label,
-        style: TextStyle(
-          fontSize: 12,
-          color: colorScheme.onSecondaryContainer,
-        ),
-      ),
-      backgroundColor: colorScheme.secondaryContainer,
-      side: BorderSide.none,
-      padding: const EdgeInsets.symmetric(horizontal: 4),
     );
   }
 }

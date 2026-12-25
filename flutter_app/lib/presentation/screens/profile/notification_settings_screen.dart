@@ -40,42 +40,36 @@ final notificationPrefsProvider =
 class NotificationPrefsNotifier extends StateNotifier<NotificationPrefs> {
   NotificationPrefsNotifier() : super(const NotificationPrefs());
 
-  final _notificationService = PushNotificationService.instance;
+  /// Firebase kurulu değilse servis açılamaz; ekran yine de çalışmalı
+  Future<void> _setTopic(String topic, bool on) async {
+    try {
+      final service = PushNotificationService.instance;
+      on
+          ? await service.subscribeToTopic(topic)
+          : await service.unsubscribeFromTopic(topic);
+    } catch (e) {
+      debugPrint('Bildirim konusu değiştirilemedi: $e');
+    }
+  }
 
   Future<void> setDailyHoroscope(bool value) async {
     state = state.copyWith(dailyHoroscope: value);
-    if (value) {
-      await _notificationService.subscribeToTopic('daily_horoscope');
-    } else {
-      await _notificationService.unsubscribeFromTopic('daily_horoscope');
-    }
+    await _setTopic('daily_horoscope', value);
   }
 
   Future<void> setFortuneReminder(bool value) async {
     state = state.copyWith(fortuneReminder: value);
-    if (value) {
-      await _notificationService.subscribeToTopic('fortune_reminder');
-    } else {
-      await _notificationService.unsubscribeFromTopic('fortune_reminder');
-    }
+    await _setTopic('fortune_reminder', value);
   }
 
   Future<void> setPromotions(bool value) async {
     state = state.copyWith(promotions: value);
-    if (value) {
-      await _notificationService.subscribeToTopic('promotions');
-    } else {
-      await _notificationService.unsubscribeFromTopic('promotions');
-    }
+    await _setTopic('promotions', value);
   }
 
   Future<void> setNewFeatures(bool value) async {
     state = state.copyWith(newFeatures: value);
-    if (value) {
-      await _notificationService.subscribeToTopic('new_features');
-    } else {
-      await _notificationService.unsubscribeFromTopic('new_features');
-    }
+    await _setTopic('new_features', value);
   }
 }
 

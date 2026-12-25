@@ -116,6 +116,11 @@ class AppTheme {
         onSecondary: Colors.black,
         onSurface: AppColors.textPrimaryDark,
         onError: Colors.white,
+        // Verilmezse Flutter ana rengi kullanıyor, üstündeki simgeler kayboluyor
+        primaryContainer: const Color(0xFF2E2170),
+        onPrimaryContainer: AppColors.textPrimaryDark,
+        secondaryContainer: const Color(0xFF24356F),
+        onSecondaryContainer: AppColors.textPrimaryDark,
       ),
       scaffoldBackgroundColor: AppColors.backgroundDark,
       appBarTheme: const AppBarTheme(

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/profile_provider.dart';
 
 /// Credit transaction type
 enum CreditTransactionType {
@@ -36,86 +38,45 @@ class CreditTransaction {
   });
 }
 
-/// Mock credit transactions
-final _mockTransactions = [
-  CreditTransaction(
-    id: '1',
-    type: CreditTransactionType.purchase,
-    amount: 100,
-    description: '100 Kredi Paketi',
-    date: DateTime.now().subtract(const Duration(hours: 2)),
-    isCredit: true,
-  ),
-  CreditTransaction(
-    id: '2',
-    type: CreditTransactionType.fortuneReading,
-    amount: 10,
-    description: 'Kahve Falı',
-    date: DateTime.now().subtract(const Duration(hours: 5)),
-    isCredit: false,
-  ),
-  CreditTransaction(
-    id: '3',
-    type: CreditTransactionType.bonus,
-    amount: 5,
-    description: 'Günlük Giriş Bonusu',
-    date: DateTime.now().subtract(const Duration(days: 1)),
-    isCredit: true,
-  ),
-  CreditTransaction(
-    id: '4',
-    type: CreditTransactionType.astroReport,
-    amount: 15,
-    description: 'Doğum Haritası Raporu',
-    date: DateTime.now().subtract(const Duration(days: 1, hours: 3)),
-    isCredit: false,
-  ),
-  CreditTransaction(
-    id: '5',
-    type: CreditTransactionType.dreamInterpretation,
-    amount: 8,
-    description: 'Rüya Yorumu',
-    date: DateTime.now().subtract(const Duration(days: 2)),
-    isCredit: false,
-  ),
-  CreditTransaction(
-    id: '6',
-    type: CreditTransactionType.purchase,
-    amount: 50,
-    description: '50 Kredi Paketi',
-    date: DateTime.now().subtract(const Duration(days: 3)),
-    isCredit: true,
-  ),
-  CreditTransaction(
-    id: '7',
-    type: CreditTransactionType.fortuneReading,
-    amount: 10,
-    description: 'Kahve Falı',
-    date: DateTime.now().subtract(const Duration(days: 4)),
-    isCredit: false,
-  ),
-  CreditTransaction(
-    id: '8',
-    type: CreditTransactionType.refund,
-    amount: 10,
-    description: 'Hatalı İşlem İadesi',
-    date: DateTime.now().subtract(const Duration(days: 5)),
-    isCredit: true,
-  ),
-];
+/// Kullanıcının gerçek kredi hareketleri, en yenisi önce
+final creditHistoryProvider =
+    FutureProvider.autoDispose<List<CreditTransaction>>((ref) async {
+  final client = ref.watch(safeSupabaseClientProvider);
+  final user = ref.watch(currentUserProvider);
+  if (client == null || user == null) return const [];
 
-/// Credit history provider
-final creditHistoryProvider = FutureProvider<List<CreditTransaction>>((ref) async {
-  // In production, fetch from Supabase
-  await Future.delayed(const Duration(milliseconds: 500));
-  return _mockTransactions;
+  final rows = await client
+      .from('credit_transactions')
+      .select('id, amount, transaction_type, reference_type, description, created_at')
+      .eq('user_id', user.id)
+      .order('created_at', ascending: false)
+      .limit(100);
+  return [for (final row in rows) _fromRow(row)];
 });
 
-/// Current balance provider
-final creditBalanceProvider = Provider<int>((ref) {
-  // Calculate from transactions or fetch from Supabase
-  return 122; // Mock balance
-});
+CreditTransaction _fromRow(Map<String, dynamic> row) {
+  final amount = row['amount'] as int;
+  final type = switch ((row['transaction_type'], row['reference_type'])) {
+    ('purchase', _) => CreditTransactionType.purchase,
+    ('refund', _) => CreditTransactionType.refund,
+    ('spend', 'dream') => CreditTransactionType.dreamInterpretation,
+    ('spend', 'fortune') => CreditTransactionType.fortuneReading,
+    ('spend', _) => CreditTransactionType.astroReport,
+    _ => CreditTransactionType.bonus,
+  };
+  return CreditTransaction(
+    id: row['id'] as String,
+    type: type,
+    amount: amount.abs(),
+    description: row['description'] as String? ?? type.label,
+    date: DateTime.parse(row['created_at'] as String).toLocal(),
+    isCredit: amount >= 0,
+  );
+}
+
+/// Hesaptaki güncel kredi
+final creditBalanceProvider = Provider<int>(
+    (ref) => ref.watch(profileProvider).profile?.credits ?? 0);
 
 /// Credit history screen
 class CreditHistoryScreen extends ConsumerWidget {

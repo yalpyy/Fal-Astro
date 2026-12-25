@@ -33,6 +33,8 @@ class AdService {
     return '';
   }
 
+  bool get isConfigured => !kIsWeb && _rewardedAdUnitId.isNotEmpty;
+
   /// Initialize the Mobile Ads SDK
   Future<void> initialize() async {
     if (kIsWeb) return; // Ads not supported on web

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/services/marketing_service.dart';
 import '../../../core/theme/premium_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../providers/profile_provider.dart';
@@ -19,12 +20,17 @@ final dailyAstroHomeProvider = FutureProvider<void>((ref) async {
   await notifier.loadDailyAstro();
 });
 
+/// İzleme izni ilk ana sayfa açılışında, giriş akışını bölmeden sorulur
+final _marketingProvider =
+    FutureProvider<void>((ref) => MarketingService.instance.start());
+
 /// Home screen with premium mystical design
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(_marketingProvider);
     final profileState = ref.watch(profileProvider);
     final dailyAstroState = ref.watch(dailyAstroProvider);
 
