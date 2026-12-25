@@ -16,12 +16,16 @@ class ProfileState {
   final UserProfile? profile;
   final BirthProfile? birthProfile;
   final bool isLoading;
+
+  /// Profil sunucudan en az bir kez başarıyla okundu
+  final bool isLoaded;
   final String? error;
 
   const ProfileState({
     this.profile,
     this.birthProfile,
     this.isLoading = false,
+    this.isLoaded = false,
     this.error,
   });
 
@@ -29,12 +33,14 @@ class ProfileState {
     UserProfile? profile,
     BirthProfile? birthProfile,
     bool? isLoading,
+    bool? isLoaded,
     String? error,
   }) {
     return ProfileState(
       profile: profile ?? this.profile,
       birthProfile: birthProfile ?? this.birthProfile,
       isLoading: isLoading ?? this.isLoading,
+      isLoaded: isLoaded ?? this.isLoaded,
       error: error,
     );
   }
@@ -42,6 +48,7 @@ class ProfileState {
   bool get hasProfile => profile != null;
   bool get hasBirthProfile => birthProfile != null;
   bool get isOnboarded => hasBirthProfile;
+  bool get isAdmin => profile?.isAdmin ?? false;
 }
 
 /// Profile notifier
@@ -65,6 +72,7 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
         profile: profile,
         birthProfile: birthProfile,
         isLoading: false,
+        isLoaded: true,
       );
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
@@ -138,7 +146,7 @@ final profileProvider = StateNotifierProvider<ProfileNotifier, ProfileState>((re
 
   // Load profile when auth state changes
   ref.listen(authProvider, (previous, next) {
-    if (next.isAuthenticated && !previous!.isAuthenticated) {
+    if (next.isAuthenticated && !(previous?.isAuthenticated ?? false)) {
       notifier.loadProfile();
     } else if (!next.isAuthenticated) {
       notifier.clear();

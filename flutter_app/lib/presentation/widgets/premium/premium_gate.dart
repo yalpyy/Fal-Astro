@@ -92,7 +92,7 @@ class PremiumGate extends StatelessWidget {
                   ),
                   child: const Icon(
                     Icons.auto_awesome,
-                    color: Color(0xFF1A1A2E),
+                    color: Color(0xFF211658),
                     size: 32,
                   ),
                 ),
@@ -210,7 +210,7 @@ class _PremiumButton extends StatelessWidget {
               Icons.diamond_outlined,
               size: 20,
               color: isPrimary
-                  ? const Color(0xFF1A1A2E)
+                  ? const Color(0xFF211658)
                   : PremiumColors.premiumGold,
             ),
             const SizedBox(width: PremiumSpacing.sm),
@@ -218,7 +218,7 @@ class _PremiumButton extends StatelessWidget {
               label,
               style: TextStyle(
                 color: isPrimary
-                    ? const Color(0xFF1A1A2E)
+                    ? const Color(0xFF211658)
                     : PremiumColors.premiumGold,
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
@@ -306,17 +306,11 @@ class PremiumBadge extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: PremiumColors.goldGradient,
           shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: PremiumColors.premiumGold.withOpacity(0.4),
-              blurRadius: 8,
-            ),
-          ],
         ),
         child: const Icon(
           Icons.diamond,
           size: 14,
-          color: Color(0xFF1A1A2E),
+          color: Color(0xFF211658),
         ),
       );
     }
@@ -329,12 +323,6 @@ class PremiumBadge extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: PremiumColors.goldGradient,
         borderRadius: BorderRadius.circular(PremiumRadius.full),
-        boxShadow: [
-          BoxShadow(
-            color: PremiumColors.premiumGold.withOpacity(0.4),
-            blurRadius: 12,
-          ),
-        ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -342,13 +330,13 @@ class PremiumBadge extends StatelessWidget {
           const Icon(
             Icons.diamond,
             size: 16,
-            color: Color(0xFF1A1A2E),
+            color: Color(0xFF211658),
           ),
           const SizedBox(width: PremiumSpacing.xs),
           const Text(
             'Özel Üye',
             style: TextStyle(
-              color: Color(0xFF1A1A2E),
+              color: Color(0xFF211658),
               fontSize: 12,
               fontWeight: FontWeight.bold,
             ),

@@ -5,7 +5,10 @@ import '../../../providers/auth_provider.dart';
 
 /// Email sign in/up form
 class EmailSignInForm extends ConsumerStatefulWidget {
-  const EmailSignInForm({super.key});
+  /// KVKK ve koşullar onaylandı mı
+  final bool accepted;
+
+  const EmailSignInForm({super.key, required this.accepted});
 
   @override
   ConsumerState<EmailSignInForm> createState() => _EmailSignInFormState();
@@ -30,6 +33,14 @@ class _EmailSignInFormState extends ConsumerState<EmailSignInForm> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    if (!widget.accepted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Devam etmek için aşağıdaki metinleri onayla.'),
+        ),
+      );
+      return;
+    }
 
     final authNotifier = ref.read(authProvider.notifier);
 

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,7 +18,9 @@ import '../screens/history/history_screen.dart';
 import '../screens/profile/profile_screen.dart';
 import '../screens/profile/profile_edit_page.dart';
 import '../screens/dreams/dreams_screen.dart';
+import '../screens/premium/pro_screen.dart';
 import '../screens/shop/shop_screen.dart';
+import '../screens/tarot/daily_tarot_screen.dart';
 import '../screens/achievements/achievements_screen.dart';
 import '../screens/synastry/synastry_screen.dart';
 import '../screens/admin/admin_panel_screen.dart';
@@ -27,64 +30,66 @@ import '../screens/profile/terms_screen.dart';
 import '../screens/profile/about_screen.dart';
 import '../screens/settings/settings_screen.dart';
 import '../screens/settings/credit_history_screen.dart';
+import '../widgets/common/fal_icon.dart';
 import 'route_names.dart';
 
-/// Router provider
+/// Oturum ve profil durumuna göre gidilecek yol; null ise yerinde kalır.
+String? resolveRedirect({
+  required String path,
+  required AuthState auth,
+  required ProfileState profile,
+}) {
+  const publicPaths = {
+    RoutePaths.splash,
+    RoutePaths.privacyPolicy,
+    RoutePaths.termsOfService,
+  };
+  if (publicPaths.contains(path)) return null;
+
+  final isEntry = path == RoutePaths.auth || path == RoutePaths.onboarding;
+
+  // Supabase anahtarı yoksa ekranlar girişsiz gezilir (tasarım önizlemesi)
+  if (auth.isUnconfigured) {
+    return path == RoutePaths.admin ? RoutePaths.home : null;
+  }
+
+  if (!auth.isAuthenticated) {
+    return path == RoutePaths.auth ? null : RoutePaths.auth;
+  }
+
+  // Profil gelmeden karar verme; okunamadıysa giriş ekranında takılma
+  if (!profile.isLoaded) {
+    return isEntry && !profile.isLoading && profile.error != null
+        ? RoutePaths.home
+        : null;
+  }
+
+  if (profile.isAdmin) return isEntry ? RoutePaths.admin : null;
+
+  if (!profile.isOnboarded) {
+    return path == RoutePaths.onboarding ? null : RoutePaths.onboarding;
+  }
+
+  return isEntry || path == RoutePaths.admin ? RoutePaths.home : null;
+}
+
+/// Router provider. Router bir kez kurulur; durum değişince yalnızca
+/// yönlendirme yeniden hesaplanır, böylece açık ekran sıfırlanmaz.
 final routerProvider = Provider<GoRouter>((ref) {
-  final authState = ref.watch(authProvider);
-  final profileState = ref.watch(profileProvider);
-  final isAdmin = profileState.profile?.isAdmin ?? false;
+  final refresh = ValueNotifier<int>(0);
+  ref.onDispose(refresh.dispose);
+  ref.listen(profileProvider, (_, __) => refresh.value++);
+  ref.listen(authProvider, (_, __) => refresh.value++);
 
   return GoRouter(
     initialLocation: RoutePaths.splash,
-    debugLogDiagnostics: true,
-    refreshListenable: GoRouterRefreshStream(
-      ref.watch(authProvider.notifier).stream,
+    debugLogDiagnostics: kDebugMode,
+    refreshListenable: refresh,
+    redirect: (context, state) => resolveRedirect(
+      path: state.uri.path,
+      auth: ref.read(authProvider),
+      profile: ref.read(profileProvider),
     ),
-    redirect: (context, state) {
-      final isAuthenticated = authState.isAuthenticated;
-      final isOnboarded = profileState.isOnboarded;
-      final currentPath = state.uri.path;
-
-      // Landing page - always allow (handles its own navigation)
-      if (currentPath == RoutePaths.splash) {
-        return null;
-      }
-
-      // Privacy and Terms pages - always allow (accessible from landing)
-      if (currentPath == RoutePaths.privacyPolicy ||
-          currentPath == RoutePaths.termsOfService) {
-        return null;
-      }
-
-      // Not authenticated - go to auth
-      if (!isAuthenticated) {
-        if (currentPath == RoutePaths.auth) {
-          return null;
-        }
-        return RoutePaths.auth;
-      }
-
-      // Authenticated but not onboarded - go to onboarding
-      if (!isOnboarded && !profileState.isLoading) {
-        if (currentPath == RoutePaths.onboarding) {
-          return null;
-        }
-        return RoutePaths.onboarding;
-      }
-
-      // Authenticated and onboarded - redirect away from auth/onboarding
-      if (currentPath == RoutePaths.auth || currentPath == RoutePaths.onboarding) {
-        return RoutePaths.home;
-      }
-
-      // Admin route guard
-      if (currentPath == RoutePaths.admin && !isAdmin) {
-        return RoutePaths.home;
-      }
-
-      return null;
-    },
     routes: [
       // Landing Page (replaces splash)
       GoRoute(
@@ -206,6 +211,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
 
       // V2 Features (outside shell - full screen)
+      GoRoute(
+        path: RoutePaths.tarot,
+        name: RouteNames.tarot,
+        builder: (context, state) => const DailyTarotScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.premium,
+        name: RouteNames.premium,
+        builder: (context, state) => const ProScreen(),
+      ),
+
       // Shop
       GoRoute(
         path: RoutePaths.shop,
@@ -231,7 +247,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RoutePaths.admin,
         name: RouteNames.admin,
-        builder: (context, state) => const AdminPanelScreen(),
+        builder: (context, state) => Consumer(
+          builder: (context, ref, _) => ref.watch(isAdminProvider)
+              ? const AdminPanelScreen()
+              : const Scaffold(
+                  body: Center(child: CircularProgressIndicator()),
+                ),
+        ),
       ),
 
       // Settings
@@ -325,13 +347,6 @@ class PremiumBottomNav extends ConsumerWidget {
             width: 1,
           ),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: PremiumColors.primaryPurple.withOpacity(0.1),
-            blurRadius: 20,
-            offset: const Offset(0, -5),
-          ),
-        ],
       ),
       child: SafeArea(
         child: Padding(
@@ -407,36 +422,28 @@ class _PremiumNavItem extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: isSelected
-              ? PremiumColors.primaryPurple.withOpacity(0.15)
+              ? PremiumColors.surfaceLight
               : Colors.transparent,
           borderRadius: BorderRadius.circular(PremiumRadius.lg),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: PremiumColors.primaryPurple.withOpacity(0.3),
-                    blurRadius: 12,
-                    spreadRadius: 1,
-                  ),
-                ]
-              : null,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
+            FalIcon(
               icon,
-              style: TextStyle(
-                fontSize: isSelected ? 24 : 22,
-              ),
+              size: 24,
+              color: isSelected
+                  ? PremiumColors.primaryPurpleLight
+                  : PremiumColors.textTertiary,
             ),
             const SizedBox(height: 2),
             AnimatedDefaultTextStyle(
               duration: PremiumDurations.fast,
               style: TextStyle(
                 color: isSelected
-                    ? PremiumColors.primaryPurple
+                    ? PremiumColors.primaryPurpleLight
                     : PremiumColors.textTertiary,
-                fontSize: 10,
+                fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
               ),
               child: Text(label),
@@ -445,12 +452,5 @@ class _PremiumNavItem extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-/// GoRouter refresh stream helper
-class GoRouterRefreshStream extends ChangeNotifier {
-  GoRouterRefreshStream(Stream<dynamic> stream) {
-    stream.listen((_) => notifyListeners());
   }
 }

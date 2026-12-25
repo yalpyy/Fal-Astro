@@ -4,6 +4,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../data/models/fortune_reading.dart';
 import '../../providers/fortune_provider.dart';
 import '../../widgets/common/disclaimer_banner.dart';
+import 'fortune_waiting_view.dart';
 
 /// Fortune result screen
 class FortuneResultScreen extends ConsumerWidget {
@@ -18,7 +19,7 @@ class FortuneResultScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Fal Sonucu'),
+        title: const Text('Falın'),
         actions: [
           IconButton(
             icon: const Icon(Icons.share),
@@ -34,6 +35,14 @@ class FortuneResultScreen extends ConsumerWidget {
         data: (reading) {
           if (reading == null) {
             return const Center(child: Text('Fal bulunamadı'));
+          }
+
+          final readyAt = fortuneReadyAt(reading.id, reading.createdAt);
+          if (DateTime.now().isBefore(readyAt)) {
+            return FortuneWaitingView(
+              readyAt: readyAt,
+              onReady: () => ref.invalidate(fortuneReadingProvider(readingId)),
+            );
           }
 
           return SingleChildScrollView(

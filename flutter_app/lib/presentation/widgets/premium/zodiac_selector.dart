@@ -32,21 +32,21 @@ final allZodiacSigns = [
     name: 'Boğa',
     symbol: '♉',
     dateRange: '20 Nis - 20 May',
-    color: const Color(0xFF4ADE80),
+    color: const Color(0xFF8CC48A),
   ),
   ZodiacData(
     id: 'ikizler',
     name: 'İkizler',
     symbol: '♊',
     dateRange: '21 May - 20 Haz',
-    color: const Color(0xFFFFD700),
+    color: const Color(0xFFFFD76A),
   ),
   ZodiacData(
     id: 'yengec',
     name: 'Yengeç',
     symbol: '♋',
     dateRange: '21 Haz - 22 Tem',
-    color: const Color(0xFF4A9DFF),
+    color: const Color(0xFF7FA3F0),
   ),
   ZodiacData(
     id: 'aslan',
@@ -60,7 +60,7 @@ final allZodiacSigns = [
     name: 'Başak',
     symbol: '♍',
     dateRange: '23 Ağu - 22 Eyl',
-    color: const Color(0xFF8B5CF6),
+    color: const Color(0xFF9CCBF5),
   ),
   ZodiacData(
     id: 'terazi',
@@ -81,7 +81,7 @@ final allZodiacSigns = [
     name: 'Yay',
     symbol: '♐',
     dateRange: '22 Kas - 21 Ara',
-    color: const Color(0xFF7C3AED),
+    color: const Color(0xFF8B7BFF),
   ),
   ZodiacData(
     id: 'oglak',
@@ -95,7 +95,7 @@ final allZodiacSigns = [
     name: 'Kova',
     symbol: '♒',
     dateRange: '20 Oca - 18 Şub',
-    color: const Color(0xFF5EEAD4),
+    color: const Color(0xFF9CCBF5),
   ),
   ZodiacData(
     id: 'balik',

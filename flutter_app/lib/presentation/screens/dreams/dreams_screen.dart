@@ -4,6 +4,7 @@ import 'package:speech_to_text/speech_to_text.dart' as stt;
 import '../../../core/theme/premium_theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/loading/mystic_loading_overlay.dart';
+import '../../widgets/common/fal_icon.dart';
 
 /// Premium dream interpretation screen
 class DreamsScreen extends ConsumerStatefulWidget {
@@ -232,31 +233,24 @@ class _PremiumHeaderCard extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            const Color(0xFF312E81).withOpacity(0.6),
-            const Color(0xFF1E1B4B).withOpacity(0.4),
+            const Color(0xFF2A1D6B).withOpacity(0.6),
+            const Color(0xFF211658).withOpacity(0.4),
           ],
         ),
         borderRadius: BorderRadius.circular(PremiumRadius.xl),
         border: Border.all(
-          color: const Color(0xFF6366F1).withOpacity(0.3),
+          color: const Color(0xFF9CCBF5).withOpacity(0.3),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF6366F1).withOpacity(0.2),
-            blurRadius: 20,
-            spreadRadius: 2,
-          ),
-        ],
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(PremiumSpacing.md),
             decoration: BoxDecoration(
-              color: const Color(0xFF6366F1).withOpacity(0.2),
+              color: const Color(0xFF9CCBF5).withOpacity(0.2),
               borderRadius: BorderRadius.circular(PremiumRadius.lg),
             ),
-            child: const Text('🌙', style: TextStyle(fontSize: 36)),
+            child: const FalIcon('🌙', size: 36),
           ),
           const SizedBox(width: PremiumSpacing.lg),
           Expanded(
@@ -412,7 +406,7 @@ class _ListeningIndicator extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Text('🎙️', style: TextStyle(fontSize: 20)),
+          const FalIcon('🎙️', size: 20),
           const SizedBox(width: PremiumSpacing.sm),
           Expanded(
             child: Text(
@@ -482,23 +476,16 @@ class _PremiumSubmitButton extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              const Color(0xFF6366F1),
-              PremiumColors.primaryPurple,
+              PremiumColors.primaryPurpleDark,
+              PremiumColors.primaryPurpleDark,
             ],
           ),
           borderRadius: BorderRadius.circular(PremiumRadius.lg),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF6366F1).withOpacity(0.4),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text('✨', style: TextStyle(fontSize: 20)),
+            const FalIcon('✨', size: 20),
             const SizedBox(width: PremiumSpacing.sm),
             const Text(
               'Rüyamı Yorumla',
@@ -545,7 +532,7 @@ class _HowItWorksCard extends StatelessWidget {
           ),
           const SizedBox(height: PremiumSpacing.lg),
           _InfoItem(icon: '✏️', text: 'Rüyanı detaylı bir şekilde yaz'),
-          _InfoItem(icon: '🧠', text: 'AI destekli analiz ile semboller çıkarılır'),
+          _InfoItem(icon: '🧠', text: 'Öne çıkan semboller bulunur'),
           _InfoItem(icon: '💡', text: 'Kişisel yorum ve tavsiyeler alırsın'),
           _InfoItem(icon: '🎲', text: 'Şanslı sayılar ve ruh hali skoru'),
         ],
@@ -567,7 +554,7 @@ class _InfoItem extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: PremiumSpacing.xs),
       child: Row(
         children: [
-          Text(icon, style: const TextStyle(fontSize: 16)),
+          FalIcon(icon, size: 16),
           const SizedBox(width: PremiumSpacing.md),
           Expanded(
             child: Text(
@@ -609,13 +596,13 @@ class _PremiumInterpretationCard extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                const Color(0xFF312E81).withOpacity(0.5),
-                const Color(0xFF1E1B4B).withOpacity(0.3),
+                const Color(0xFF2A1D6B).withOpacity(0.5),
+                const Color(0xFF211658).withOpacity(0.3),
               ],
             ),
             borderRadius: BorderRadius.circular(PremiumRadius.xl),
             border: Border.all(
-              color: const Color(0xFF6366F1).withOpacity(0.3),
+              color: const Color(0xFF9CCBF5).withOpacity(0.3),
             ),
           ),
           child: Column(
@@ -623,7 +610,7 @@ class _PremiumInterpretationCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Text('✨', style: TextStyle(fontSize: 20)),
+                  const FalIcon('✨', size: 20),
                   const SizedBox(width: PremiumSpacing.sm),
                   const Text(
                     'Rüya Yorumun',
@@ -710,7 +697,7 @@ class _PremiumInterpretationCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Text('🔮', style: TextStyle(fontSize: 18)),
+                    const FalIcon('🔮', size: 18),
                     const SizedBox(width: PremiumSpacing.sm),
                     const Text(
                       'Semboller',
@@ -799,7 +786,7 @@ class _PremiumInterpretationCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text('🎲', style: TextStyle(fontSize: 20)),
+                  const FalIcon('🎲', size: 20),
                   const SizedBox(width: PremiumSpacing.sm),
                   const Text(
                     'Şanslı Sayılar: ',
@@ -829,7 +816,7 @@ class _PremiumInterpretationCard extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('💡', style: TextStyle(fontSize: 18)),
+                    const FalIcon('💡', size: 18),
                     const SizedBox(width: PremiumSpacing.sm),
                     Expanded(
                       child: Text(
@@ -878,7 +865,7 @@ class _ChipSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(icon, style: const TextStyle(fontSize: 14)),
+              FalIcon(icon, size: 14),
               const SizedBox(width: PremiumSpacing.xs),
               Text(
                 title,
@@ -972,11 +959,11 @@ class _PremiumDisclaimer extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Text('✨', style: TextStyle(fontSize: 14)),
+          const FalIcon('✨', size: 14),
           const SizedBox(width: PremiumSpacing.sm),
           Expanded(
             child: Text(
-              'Bu yorum eğlence amaçlıdır ve profesyonel psikolojik tavsiye yerine geçmez.',
+              'Yorumlar yapay zekâ ile hazırlanır, eğlence amaçlıdır ve profesyonel psikolojik tavsiye yerine geçmez.',
               style: TextStyle(
                 color: PremiumColors.textTertiary,
                 fontSize: 11,

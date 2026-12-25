@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:developer';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +9,7 @@ import 'app.dart';
 import 'env/env.dart';
 import 'data/services/notification_service.dart';
 import 'core/services/ad_service.dart';
+import 'core/services/purchase_service.dart';
 import 'core/services/push_notification_service.dart';
 
 void main() async {
@@ -42,7 +42,12 @@ void main() async {
 
     // Initialize push notifications with Firebase (only on mobile)
     if (!kIsWeb) {
-      await PushNotificationService.instance.initialize();
+      // Firebase dosyaları eksikse uygulama yine de açılır
+      try {
+        await PushNotificationService.instance.initialize();
+      } catch (e) {
+        debugPrint('Push bildirimleri kapalı: $e');
+      }
     }
 
     // Initialize Google Mobile Ads (only on mobile)
@@ -52,6 +57,8 @@ void main() async {
   } else {
     debugPrint('Running in demo mode - Supabase not configured');
   }
+
+  if (!kIsWeb) await PurchaseService.instance.initialize();
 
   // Set preferred orientations (skip on web)
   if (!kIsWeb) {

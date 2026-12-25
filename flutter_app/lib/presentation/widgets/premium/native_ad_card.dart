@@ -216,13 +216,6 @@ class RewardedAdPrompt extends StatelessWidget {
           color: PremiumColors.primaryPurple.withOpacity(0.3),
           width: 1,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: PremiumColors.primaryPurple.withOpacity(0.1),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -234,12 +227,6 @@ class RewardedAdPrompt extends StatelessWidget {
             decoration: BoxDecoration(
               color: PremiumColors.primaryPurple.withOpacity(0.15),
               shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: PremiumColors.primaryPurple.withOpacity(0.3),
-                  blurRadius: 16,
-                ),
-              ],
             ),
             child: Icon(
               icon,

@@ -2,21 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/premium_theme.dart';
 import '../../../core/services/ad_service.dart';
+import '../../../core/services/purchase_service.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/profile_provider.dart';
+import '../../widgets/common/fal_icon.dart';
 
-/// Credit packages provider
-final creditPackagesProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
-  final supabase = ref.read(safeSupabaseClientProvider);
-  if (supabase == null) return [];
-
-  final response = await supabase
-      .from('credit_packages')
-      .select()
-      .eq('is_active', true)
-      .order('price_usd');
-
-  return List<Map<String, dynamic>>.from(response);
+/// Fal hakkı paketleri; mağaza bağlı değilse örnek liste
+final creditOffersProvider = FutureProvider<List<StoreOffer>>((ref) async {
+  final offers = await PurchaseService.instance.credits();
+  return offers.isEmpty ? PurchaseService.sampleCredits : offers;
 });
 
 /// Premium shop screen for purchasing credits
@@ -25,7 +19,7 @@ class ShopScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final packagesAsync = ref.watch(creditPackagesProvider);
+    final packagesAsync = ref.watch(creditOffersProvider);
     final profileState = ref.watch(profileProvider);
     final currentCredits = profileState.profile?.credits ?? 0;
 
@@ -35,13 +29,13 @@ class ShopScreen extends ConsumerWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         title: const Text(
-          'Kredi Mağazası',
+          'Fal hakkı al',
           style: TextStyle(
             color: PremiumColors.textPrimary,
-            fontWeight: FontWeight.bold,
+            fontFamily: 'Lora',
+            fontSize: 26,
           ),
         ),
-        centerTitle: true,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: PremiumColors.textPrimary),
           onPressed: () => Navigator.pop(context),
@@ -62,7 +56,7 @@ class ShopScreen extends ConsumerWidget {
 
             // Credit packages
             const Text(
-              'Kredi Paketleri',
+              'Paketler',
               style: TextStyle(
                 color: PremiumColors.textPrimary,
                 fontSize: 20,
@@ -83,11 +77,22 @@ class ShopScreen extends ConsumerWidget {
                   style: TextStyle(color: PremiumColors.error),
                 ),
               ),
-              data: (packages) => Column(
-                children: packages.map((pkg) => _PremiumPackageCard(
-                  package: pkg,
-                  onPurchase: () => _handlePurchase(context, pkg),
-                )).toList(),
+              data: (offers) => Column(
+                children: [
+                  for (final offer in offers)
+                    _OfferRow(
+                      offer: offer,
+                      onTap: () => _handlePurchase(context, offer),
+                    ),
+                  if (!PurchaseService.instance.isAvailable)
+                    const Text(
+                      'Örnek fiyatlardır, mağaza bağlanınca gerçek fiyatlar görünür.',
+                      style: TextStyle(
+                        color: PremiumColors.textTertiary,
+                        fontSize: 13,
+                      ),
+                    ),
+                ],
               ),
             ),
 
@@ -104,65 +109,11 @@ class ShopScreen extends ConsumerWidget {
     );
   }
 
-  void _handlePurchase(BuildContext context, Map<String, dynamic> package) {
-    showDialog(
-      context: context,
-      builder: (context) => Dialog(
-        backgroundColor: PremiumColors.cardBackground,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(PremiumRadius.xl),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(PremiumSpacing.xl),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('💎', style: TextStyle(fontSize: 48)),
-              const SizedBox(height: PremiumSpacing.lg),
-              Text(
-                package['name_tr'],
-                style: const TextStyle(
-                  color: PremiumColors.textPrimary,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: PremiumSpacing.md),
-              Text(
-                'Bu paket yakında satın alınabilir olacak.\n\n'
-                '${package['credits']} kredi + ${package['bonus_credits']} bonus\n'
-                'Fiyat: ${package['price_try']} ₺',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: PremiumColors.textSecondary,
-                  fontSize: 14,
-                ),
-              ),
-              const SizedBox(height: PremiumSpacing.xl),
-              GestureDetector(
-                onTap: () => Navigator.pop(context),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(PremiumSpacing.md),
-                  decoration: BoxDecoration(
-                    color: PremiumColors.primaryPurple,
-                    borderRadius: BorderRadius.circular(PremiumRadius.lg),
-                  ),
-                  child: const Text(
-                    'Tamam',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+  Future<void> _handlePurchase(BuildContext context, StoreOffer offer) async {
+    final message = await PurchaseService.instance.buy(offer);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _showAdRewardDialog(BuildContext context, WidgetRef ref) async {
@@ -241,7 +192,7 @@ class ShopScreen extends ConsumerWidget {
                   color: PremiumColors.primaryPurple.withOpacity(0.2),
                   shape: BoxShape.circle,
                 ),
-                child: const Text('🎬', style: TextStyle(fontSize: 40)),
+                child: const FalIcon('🎬', size: 40),
               ),
               const SizedBox(height: PremiumSpacing.lg),
               const Text(
@@ -279,7 +230,7 @@ class ShopScreen extends ConsumerWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text('💎', style: TextStyle(fontSize: 20)),
+                    const FalIcon('💎', size: 20),
                     const SizedBox(width: PremiumSpacing.sm),
                     Text(
                       '+1 Kredi',
@@ -375,7 +326,7 @@ class ShopScreen extends ConsumerWidget {
               SnackBar(
                 content: const Row(
                   children: [
-                    Text('💎', style: TextStyle(fontSize: 20)),
+                    FalIcon('💎', size: 20),
                     SizedBox(width: 8),
                     Text('1 kredi kazandın!'),
                   ],
@@ -426,17 +377,10 @@ class _PremiumCreditsCard extends StatelessWidget {
         border: Border.all(
           color: PremiumColors.premiumGold.withOpacity(0.3),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: PremiumColors.premiumGold.withOpacity(0.2),
-            blurRadius: 24,
-            spreadRadius: 4,
-          ),
-        ],
       ),
       child: Column(
         children: [
-          const Text('💎', style: TextStyle(fontSize: 48)),
+          const FalIcon('💎', size: 48),
           const SizedBox(height: PremiumSpacing.md),
           Text(
             'Mevcut Kredin',
@@ -517,7 +461,7 @@ class _CreditUsageRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: PremiumSpacing.sm),
       child: Row(
         children: [
-          Text(icon, style: const TextStyle(fontSize: 18)),
+          FalIcon(icon, size: 18),
           const SizedBox(width: PremiumSpacing.md),
           Expanded(
             child: Text(
@@ -552,179 +496,63 @@ class _CreditUsageRow extends StatelessWidget {
   }
 }
 
-/// Premium package card
-class _PremiumPackageCard extends StatelessWidget {
-  final Map<String, dynamic> package;
-  final VoidCallback onPurchase;
+/// Fal hakkı paketi satırı
+class _OfferRow extends StatelessWidget {
+  final StoreOffer offer;
+  final VoidCallback onTap;
 
-  const _PremiumPackageCard({
-    required this.package,
-    required this.onPurchase,
-  });
+  const _OfferRow({required this.offer, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    final isPopular = package['is_popular'] == true;
-    final credits = package['credits'] as int;
-    final bonusCredits = package['bonus_credits'] as int? ?? 0;
-    final totalCredits = credits + bonusCredits;
-
-    return GestureDetector(
-      onTap: onPurchase,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: PremiumSpacing.md),
-        decoration: BoxDecoration(
-          gradient: isPopular
-              ? LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    PremiumColors.premiumGold.withOpacity(0.15),
-                    PremiumColors.premiumGold.withOpacity(0.05),
-                  ],
-                )
-              : null,
-          color: isPopular ? null : PremiumColors.cardBackground,
-          borderRadius: BorderRadius.circular(PremiumRadius.xl),
-          border: Border.all(
-            color: isPopular
-                ? PremiumColors.premiumGold.withOpacity(0.3)
-                : PremiumColors.borderSubtle,
-          ),
-          boxShadow: isPopular
-              ? [
-                  BoxShadow(
-                    color: PremiumColors.premiumGold.withOpacity(0.15),
-                    blurRadius: 16,
-                    spreadRadius: 2,
-                  ),
-                ]
-              : null,
-        ),
-        child: Stack(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(PremiumSpacing.lg),
-              child: Row(
-                children: [
-                  // Credits display
-                  Container(
-                    width: 64,
-                    height: 64,
-                    decoration: BoxDecoration(
-                      color: isPopular
-                          ? PremiumColors.premiumGold.withOpacity(0.2)
-                          : PremiumColors.surfaceLight,
-                      borderRadius: BorderRadius.circular(PremiumRadius.lg),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          isPopular ? '👑' : '💎',
-                          style: const TextStyle(fontSize: 24),
-                        ),
-                        Text(
-                          '$totalCredits',
-                          style: TextStyle(
-                            color: isPopular
-                                ? PremiumColors.premiumGold
-                                : PremiumColors.textPrimary,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: PremiumSpacing.lg),
-
-                  // Info
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          package['name_tr'] ?? '',
-                          style: const TextStyle(
-                            color: PremiumColors.textPrimary,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          '$credits kredi${bonusCredits > 0 ? ' + $bonusCredits bonus!' : ''}',
-                          style: TextStyle(
-                            color: bonusCredits > 0
-                                ? PremiumColors.success
-                                : PremiumColors.textSecondary,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Price
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        '${package['price_try']} ₺',
-                        style: TextStyle(
-                          color: isPopular
-                              ? PremiumColors.premiumGold
-                              : PremiumColors.primaryPurple,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        '\$${package['price_usd']}',
-                        style: TextStyle(
-                          color: PremiumColors.textTertiary,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-
-            // Popular badge
-            if (isPopular)
-              Positioned(
-                top: 0,
-                right: 0,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: PremiumSpacing.md,
-                    vertical: PremiumSpacing.xs,
-                  ),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        PremiumColors.premiumGold,
-                        PremiumColors.premiumGoldDark,
-                      ],
-                    ),
-                    borderRadius: const BorderRadius.only(
-                      topRight: Radius.circular(PremiumRadius.xl),
-                      bottomLeft: Radius.circular(PremiumRadius.md),
-                    ),
-                  ),
-                  child: const Text(
-                    'POPÜLER',
-                    style: TextStyle(
-                      color: Colors.black,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: PremiumSpacing.md),
+      child: Material(
+        color: PremiumColors.cardBackground,
+        borderRadius: BorderRadius.circular(PremiumRadius.xl),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(PremiumSpacing.lg),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.coffee_outlined,
+                  color: PremiumColors.primaryPurpleLight,
+                  size: 28,
+                ),
+                const SizedBox(width: PremiumSpacing.lg),
+                Expanded(
+                  child: Text(
+                    offer.title,
+                    style: const TextStyle(
+                      color: PremiumColors.textPrimary,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
-              ),
-          ],
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: PremiumSpacing.lg,
+                    vertical: PremiumSpacing.sm,
+                  ),
+                  decoration: BoxDecoration(
+                    color: PremiumColors.primaryPurpleDark,
+                    borderRadius: BorderRadius.circular(PremiumRadius.full),
+                  ),
+                  child: Text(
+                    offer.price,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -748,7 +576,7 @@ class _WatchAdCard extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              PremiumColors.accentCyan.withOpacity(0.15),
+              PremiumColors.primaryPurple.withOpacity(0.15),
               PremiumColors.primaryPurple.withOpacity(0.08),
             ],
           ),
@@ -765,7 +593,7 @@ class _WatchAdCard extends StatelessWidget {
                 color: PremiumColors.accentCyan.withOpacity(0.2),
                 borderRadius: BorderRadius.circular(PremiumRadius.lg),
               ),
-              child: const Text('🎬', style: TextStyle(fontSize: 28)),
+              child: const FalIcon('🎬', size: 28),
             ),
             const SizedBox(width: PremiumSpacing.lg),
             Expanded(

@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Premium Mystical Design System
-///
-/// A calm, premium, monetizable design system for astrology apps.
-/// Dark theme with depth, glow, and emotional engagement.
+/// Fal Astro tasarım değişkenleri: gece moru zemin, lavanta vurgu,
+/// yıldız sarısı. Adlar eski paletten kaldı, değerler yenidir.
 
 class PremiumColors {
   PremiumColors._();
@@ -13,40 +11,40 @@ class PremiumColors {
   // ═══════════════════════════════════════════════════════════════════
 
   /// Primary dark background - Deep cosmic indigo
-  static const Color backgroundDark = Color(0xFF0A0A14);
+  static const Color backgroundDark = Color(0xFF120A38);
 
   /// Secondary background - Slightly lighter for depth
-  static const Color backgroundSecondary = Color(0xFF0D0D1A);
+  static const Color backgroundSecondary = Color(0xFF170E45);
 
   /// Tertiary background - Card surfaces
-  static const Color backgroundTertiary = Color(0xFF12121F);
+  static const Color backgroundTertiary = Color(0xFF1C1250);
 
   /// Card background with glassmorphism effect
-  static const Color cardBackground = Color(0xFF1A1A2E);
+  static const Color cardBackground = Color(0xFF211658);
 
   /// Elevated card background
-  static const Color cardElevated = Color(0xFF1F1F35);
+  static const Color cardElevated = Color(0xFF2A1D6B);
 
   /// Ad container background (muted, respectful)
-  static const Color adContainerBackground = Color(0xFF14141F);
+  static const Color adContainerBackground = Color(0xFF170E45);
 
   // ═══════════════════════════════════════════════════════════════════
   // PRIMARY ACCENT - Mystical Purple
   // ═══════════════════════════════════════════════════════════════════
 
-  static const Color primaryPurple = Color(0xFF7C3AED);
-  static const Color primaryPurpleLight = Color(0xFF9F67FF);
-  static const Color primaryPurpleDark = Color(0xFF5B21B6);
-  static const Color primaryPurpleGlow = Color(0x407C3AED);
+  static const Color primaryPurple = Color(0xFF8B7BFF);
+  static const Color primaryPurpleLight = Color(0xFFC9C0FF);
+  static const Color primaryPurpleDark = Color(0xFF5B4BE0);
+  static const Color primaryPurpleGlow = Color(0x408B7BFF);
 
   // ═══════════════════════════════════════════════════════════════════
   // PREMIUM ACCENT - Warm Gold
   // ═══════════════════════════════════════════════════════════════════
 
-  static const Color premiumGold = Color(0xFFFFD700);
-  static const Color premiumGoldLight = Color(0xFFFFE44D);
-  static const Color premiumGoldDark = Color(0xFFD4A500);
-  static const Color premiumGoldMuted = Color(0xFFBFA04D);
+  static const Color premiumGold = Color(0xFFFFD76A);
+  static const Color premiumGoldLight = Color(0xFFFFE9A3);
+  static const Color premiumGoldDark = Color(0xFFF2A03C);
+  static const Color premiumGoldMuted = Color(0xFFC9A468);
   static const Color premiumGoldGlow = Color(0x40FFD700);
 
   // ═══════════════════════════════════════════════════════════════════
@@ -54,23 +52,23 @@ class PremiumColors {
   // ═══════════════════════════════════════════════════════════════════
 
   /// Love/Romance - Soft rose
-  static const Color energyLove = Color(0xFFFF6B9D);
+  static const Color energyLove = Color(0xFF9C8EFF);
   static const Color energyLoveGlow = Color(0x40FF6B9D);
 
   /// Career/Work - Calm blue
-  static const Color energyCareer = Color(0xFF4A9DFF);
+  static const Color energyCareer = Color(0xFF7FA3F0);
   static const Color energyCareerGlow = Color(0x404A9DFF);
 
   /// Money/Finance - Fresh green
-  static const Color energyMoney = Color(0xFF4ADE80);
+  static const Color energyMoney = Color(0xFF8CC48A);
   static const Color energyMoneyGlow = Color(0x404ADE80);
 
   /// Health/Wellness - Warm orange
-  static const Color energyHealth = Color(0xFFFF9F43);
+  static const Color energyHealth = Color(0xFFFFA24D);
   static const Color energyHealthGlow = Color(0x40FF9F43);
 
   /// Spiritual/Soul - Mystical teal
-  static const Color energySpiritual = Color(0xFF5EEAD4);
+  static const Color energySpiritual = Color(0xFF9CCBF5);
   static const Color energySpiritualGlow = Color(0x405EEAD4);
 
   // ═══════════════════════════════════════════════════════════════════
@@ -78,47 +76,47 @@ class PremiumColors {
   // ═══════════════════════════════════════════════════════════════════
 
   /// Cyan accent for highlights
-  static const Color accentCyan = Color(0xFF5EEAD4);
+  static const Color accentCyan = Color(0xFF9CCBF5);
   static const Color accentCyanGlow = Color(0x405EEAD4);
 
   /// Surface colors
-  static const Color surfaceLight = Color(0xFF252538);
-  static const Color surfaceMedium = Color(0xFF1E1E30);
+  static const Color surfaceLight = Color(0xFF2F2275);
+  static const Color surfaceMedium = Color(0xFF281C66);
 
   // ═══════════════════════════════════════════════════════════════════
   // TEXT HIERARCHY
   // ═══════════════════════════════════════════════════════════════════
 
   /// Primary text - High emphasis
-  static const Color textPrimary = Color(0xFFF5F5F7);
+  static const Color textPrimary = Color(0xFFFFFFFF);
 
   /// Secondary text - Medium emphasis
-  static const Color textSecondary = Color(0xFFB8B8C7);
+  static const Color textSecondary = Color(0xFFCFC9F2);
 
   /// Tertiary text - Low emphasis / hints
-  static const Color textTertiary = Color(0xFF6E6E82);
+  static const Color textTertiary = Color(0xFF9E96D1);
 
   /// Disabled text
-  static const Color textDisabled = Color(0xFF4A4A5C);
+  static const Color textDisabled = Color(0xFF5F569A);
 
   // ═══════════════════════════════════════════════════════════════════
   // UI ELEMENTS
   // ═══════════════════════════════════════════════════════════════════
 
   /// Subtle borders
-  static const Color borderSubtle = Color(0xFF2A2A3E);
+  static const Color borderSubtle = Color(0xFF382A85);
 
   /// Divider color
-  static const Color divider = Color(0xFF1F1F35);
+  static const Color divider = Color(0xFF2A1D6B);
 
   /// Success state
-  static const Color success = Color(0xFF4ADE80);
+  static const Color success = Color(0xFF8CC48A);
 
   /// Warning state
-  static const Color warning = Color(0xFFFFB020);
+  static const Color warning = Color(0xFFFFD76A);
 
   /// Error state
-  static const Color error = Color(0xFFFF6B6B);
+  static const Color error = Color(0xFFFF8A7A);
 
   // ═══════════════════════════════════════════════════════════════════
   // GRADIENTS
@@ -129,9 +127,9 @@ class PremiumColors {
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [
-      Color(0xFF0D0D1A),
-      Color(0xFF0A0A14),
-      Color(0xFF08080F),
+      Color(0xFF170E45),
+      Color(0xFF120A38),
+      Color(0xFF0D072B),
     ],
     stops: [0.0, 0.5, 1.0],
   );
@@ -141,8 +139,8 @@ class PremiumColors {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      Color(0xFF7C3AED),
-      Color(0xFF5B21B6),
+      Color(0xFF8B7BFF),
+      Color(0xFF5B4BE0),
     ],
   );
 
@@ -151,9 +149,9 @@ class PremiumColors {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      Color(0xFFFFE44D),
-      Color(0xFFFFD700),
-      Color(0xFFD4A500),
+      Color(0xFFFFE9A3),
+      Color(0xFFFFD76A),
+      Color(0xFFF2A03C),
     ],
   );
 }
@@ -247,7 +245,7 @@ class MysticalStrings {
   MysticalStrings._();
 
   // Home & Navigation
-  static const String greeting = 'Bugün Ruhun Ne Diyor?';
+  static const String greeting = 'Bugün ne merak ediyorsun?';
   static const String dailyEnergy = 'Günlük Enerji Akışı';
   static const String cosmicGuide = 'Kozmik Rehberin';
   static const String soulJourney = 'Ruh Yolculuğu';
@@ -286,8 +284,8 @@ class MysticalStrings {
   static const String startJourney = 'Yolculuğa Başla';
 
   // Feature Hints
-  static const String coffeeFortuneHint = 'Fincanını çevir, kaderini oku';
-  static const String dreamHint = 'Rüyalarının gizemini çöz';
+  static const String coffeeFortuneHint = 'Fincanını kapat, fotoğrafını gönder';
+  static const String dreamHint = 'Gördüğünü anlat, anlamına bakalım';
   static const String tarotHint = 'Kartların sana ne söylüyor?';
   static const String horoscopeHint = 'Yıldızlar bugün ne diyor?';
   static const String natalChartHint = 'Doğum haritanı keşfet';

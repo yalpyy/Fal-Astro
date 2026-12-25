@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/premium_theme.dart';
+import '../../widgets/common/fal_icon.dart';
 
 /// Seasonal/promotional campaign card
 class CampaignCard extends StatelessWidget {
@@ -56,7 +57,7 @@ class CampaignCard extends StatelessWidget {
           children: [
             // Icon/Emoji
             if (emoji != null)
-              Text(emoji!, style: const TextStyle(fontSize: 40))
+              FalIcon(emoji!, size: 40)
             else if (icon != null)
               Container(
                 width: 56,
@@ -128,7 +129,7 @@ class CampaignCard extends StatelessWidget {
         child: Row(
           children: [
             if (emoji != null)
-              Text(emoji!, style: const TextStyle(fontSize: 24))
+              FalIcon(emoji!, size: 24)
             else if (icon != null)
               Icon(icon, color: PremiumColors.primaryPurple, size: 24),
 
@@ -198,13 +199,6 @@ class AstrologyEventBanner extends StatelessWidget {
             color: accentColor.withOpacity(0.3),
             width: 1,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: accentColor.withOpacity(0.15),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            ),
-          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -212,10 +206,7 @@ class AstrologyEventBanner extends StatelessWidget {
             // Header row
             Row(
               children: [
-                Text(
-                  emoji,
-                  style: const TextStyle(fontSize: 32),
-                ),
+                FalIcon(emoji, size: 32),
                 const SizedBox(width: PremiumSpacing.md),
                 Expanded(
                   child: Column(
@@ -417,7 +408,7 @@ class FeatureHighlightCard extends StatelessWidget {
                     child: const Text(
                       'ÖZEL',
                       style: TextStyle(
-                        color: Color(0xFF1A1A2E),
+                        color: Color(0xFF211658),
                         fontSize: 9,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.5,

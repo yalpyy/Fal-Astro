@@ -72,8 +72,8 @@ dependencies:
   google_sign_in: ^6.2.1
   crypto: ^3.0.3
 
-  # In-App Purchase (stub)
-  in_app_purchase: ^3.1.13
+  # Satın alma
+  purchases_flutter: ^8.1.0
 
 dev_dependencies:
   flutter_test:
@@ -91,12 +91,21 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/icon/
     - assets/videos/
-    - assets/fonts/
 
-  # fonts:
-  #   - family: CustomFont
-  #     fonts:
-  #       - asset: assets/fonts/CustomFont-Regular.ttf
-  #       - asset: assets/fonts/CustomFont-Bold.ttf
-  #         weight: 700
+  fonts:
+    - family: Figtree
+      fonts:
+        - asset: assets/fonts/Figtree-Regular.ttf
+        - asset: assets/fonts/Figtree-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Figtree-Bold.ttf
+          weight: 700
+    - family: Lora
+      fonts:
+        - asset: assets/fonts/Lora-Bold.ttf
+          weight: 700
+    - family: Burc
+      fonts:
+        - asset: assets/fonts/Burc.ttf

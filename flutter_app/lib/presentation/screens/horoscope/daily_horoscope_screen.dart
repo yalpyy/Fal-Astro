@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../router/route_names.dart';
+import '../../widgets/common/fal_icon.dart';
 
 /// Zodiac sign data
 class ZodiacSign {
@@ -115,7 +116,7 @@ const List<ZodiacSign> zodiacSigns = [
     symbol: '♐',
     dateRange: '22 Kas - 21 Ara',
     element: 'Ateş',
-    primaryColor: Color(0xFF9C27B0),
+    primaryColor: Color(0xFF8B7BFF),
     secondaryColor: Color(0xFFCE93D8),
     icon: Icons.architecture,
   ),
@@ -223,8 +224,8 @@ class DailyHoroscopeScreen extends ConsumerWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      Color(0xFF667eea),
-                      Color(0xFF764ba2),
+                      Color(0xFF5B4BE0),
+                      Color(0xFF5B4BE0),
                     ],
                   ),
                 ),
@@ -380,7 +381,7 @@ class _DateHeader extends StatelessWidget {
             height: 50,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF667eea), Color(0xFF764ba2)],
+                colors: [Color(0xFF5B4BE0), Color(0xFF5B4BE0)],
               ),
               borderRadius: BorderRadius.circular(12),
             ),
@@ -460,13 +461,6 @@ class _ZodiacCard extends StatelessWidget {
                 color: Colors.white.withOpacity(0.3),
                 width: 1.5,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: zodiac.primaryColor.withOpacity(0.3),
-                  blurRadius: 12,
-                  offset: const Offset(0, 6),
-                ),
-              ],
             ),
             child: Stack(
               children: [
@@ -497,20 +491,7 @@ class _ZodiacCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       // Symbol
-                      Text(
-                        zodiac.symbol,
-                        style: const TextStyle(
-                          fontSize: 36,
-                          color: Colors.white,
-                          shadows: [
-                            Shadow(
-                              color: Colors.black26,
-                              offset: Offset(2, 2),
-                              blurRadius: 4,
-                            ),
-                          ],
-                        ),
-                      ),
+                      FalIcon(zodiac.symbol, size: 36, color: Colors.white),
                       const SizedBox(height: 8),
                       // Name
                       Text(

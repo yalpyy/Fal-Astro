@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/premium_theme.dart';
 import '../../providers/profile_provider.dart';
+import '../../widgets/common/fal_icon.dart';
 
 /// Premium user stats card showing streak, level, credits
 class UserStatsCard extends ConsumerWidget {
@@ -115,17 +116,10 @@ class UserStatsCard extends ConsumerWidget {
                       gradient: LinearGradient(
                         colors: [
                           PremiumColors.primaryPurple,
-                          PremiumColors.accentCyan,
+                          PremiumColors.primaryPurple,
                         ],
                       ),
                       borderRadius: BorderRadius.circular(PremiumRadius.full),
-                      boxShadow: [
-                        BoxShadow(
-                          color: PremiumColors.primaryPurple.withOpacity(0.4),
-                          blurRadius: 8,
-                          spreadRadius: 1,
-                        ),
-                      ],
                     ),
                   ),
                 ),
@@ -174,7 +168,7 @@ class _PremiumStatTile extends StatelessWidget {
                   ]
                 : null,
           ),
-          child: Text(icon, style: const TextStyle(fontSize: 20)),
+          child: FalIcon(icon, size: 20),
         ),
         const SizedBox(height: PremiumSpacing.sm),
         Text(
@@ -261,18 +255,8 @@ class StreakCelebrationDialog extends StatelessWidget {
                     PremiumColors.energyLove.withOpacity(0.2),
                   ],
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: PremiumColors.energyHealth.withOpacity(0.4),
-                    blurRadius: 20,
-                    spreadRadius: 4,
-                  ),
-                ],
               ),
-              child: const Text(
-                '🔥',
-                style: TextStyle(fontSize: 48),
-              ),
+              child: const FalIcon('🔥', size: 48),
             ),
             const SizedBox(height: PremiumSpacing.lg),
             Text(
@@ -314,7 +298,7 @@ class StreakCelebrationDialog extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text('⭐', style: TextStyle(fontSize: 16)),
+                    const FalIcon('⭐', size: 16),
                     const SizedBox(width: PremiumSpacing.xs),
                     Text(
                       '+5 bonus XP',

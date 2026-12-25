@@ -7,7 +7,7 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
   static const String _key = 'theme_mode';
   SharedPreferences? _prefs;
 
-  ThemeModeNotifier() : super(ThemeMode.system) {
+  ThemeModeNotifier() : super(ThemeMode.dark) {
     _loadFromPrefs();
   }
 

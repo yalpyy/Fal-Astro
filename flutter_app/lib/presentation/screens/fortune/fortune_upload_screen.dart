@@ -8,6 +8,7 @@ import '../../../data/models/fortune_reading.dart';
 import '../../../data/services/notification_service.dart';
 import '../../providers/fortune_provider.dart';
 import '../../router/route_names.dart';
+import 'fortune_waiting_view.dart';
 
 /// Fortune upload screen with vertical stepper
 class FortuneUploadScreen extends ConsumerStatefulWidget {
@@ -34,6 +35,7 @@ class _FortuneUploadScreenState extends ConsumerState<FortuneUploadScreen> {
   // Step 3: Submission
   bool _isSubmitting = false;
   String? _submittedReadingId;
+  bool _consent = false;
 
   Future<void> _pickImage(int imageIndex) async {
     if (kIsWeb) {
@@ -189,10 +191,16 @@ class _FortuneUploadScreenState extends ConsumerState<FortuneUploadScreen> {
         _submittedReadingId = state.result!.id;
 
         // Schedule a notification for when fortune is ready
-        await NotificationService().scheduleFortuneReadyNotification(
+        if (!kIsWeb) {
+          await NotificationService().scheduleFortuneReadyNotification(
           readingId: _submittedReadingId!,
-          delayMinutes: 5,
-        );
+          delayMinutes: fortuneReadyAt(
+            _submittedReadingId!,
+            state.result!.createdAt,
+          ).difference(DateTime.now()).inMinutes.clamp(1, 60),
+          );
+        }
+        _navigateToResult();
       } else if (state.error != null && mounted) {
         setState(() => _isSubmitting = false);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -221,8 +229,17 @@ class _FortuneUploadScreenState extends ConsumerState<FortuneUploadScreen> {
   @override
   Widget build(BuildContext context) {
     if (_isSubmitting) {
-      return _FortuneLoadingScreen(
-        onComplete: _navigateToResult,
+      return const Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(height: 20),
+              Text('Fotoğrafların gönderiliyor'),
+            ],
+          ),
+        ),
       );
     }
 
@@ -243,7 +260,9 @@ class _FortuneUploadScreenState extends ConsumerState<FortuneUploadScreen> {
             child: Row(
               children: [
                 ElevatedButton(
-                  onPressed: details.onStepContinue,
+                  onPressed: _currentStep == 2 && !_consent
+                      ? null
+                      : details.onStepContinue,
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                   ),
@@ -299,6 +318,8 @@ class _FortuneUploadScreenState extends ConsumerState<FortuneUploadScreen> {
             content: _SubmitStep(
               intent: _intent,
               hasAllPhotos: _canProceedFromStep1,
+              consent: _consent,
+              onConsent: (v) => setState(() => _consent = v),
             ),
           ),
         ],
@@ -568,7 +589,7 @@ class _IntentStep extends StatelessWidget {
               intent: FortuneIntent.general,
               icon: Icons.auto_awesome,
               label: 'Genel',
-              color: const Color(0xFF9C27B0),
+              color: const Color(0xFF8B7BFF),
               isSelected: selectedIntent == FortuneIntent.general,
               onTap: () => onIntentSelected(FortuneIntent.general),
             ),
@@ -649,8 +670,12 @@ class _IntentCard extends StatelessWidget {
 class _SubmitStep extends StatelessWidget {
   final FortuneIntent intent;
   final bool hasAllPhotos;
+  final bool consent;
+  final ValueChanged<bool> onConsent;
 
   const _SubmitStep({
+    required this.consent,
+    required this.onConsent,
     required this.intent,
     required this.hasAllPhotos,
   });
@@ -725,7 +750,7 @@ class _SubmitStep extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Falınız 5-10 dakika içinde hazır olacak. Hazır olduğunda size bildirim göndereceğiz.',
+                  'Falın genelde 15-30 dakika içinde hazır olur. Hazır olunca bildirim göndeririz.',
                   style: TextStyle(
                     fontSize: 13,
                     color: colorScheme.onSurface,
@@ -737,197 +762,27 @@ class _SubmitStep extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
+        CheckboxListTile(
+          value: consent,
+          onChanged: (v) => onConsent(v ?? false),
+          controlAffinity: ListTileControlAffinity.leading,
+          contentPadding: EdgeInsets.zero,
+          title: const Text(
+            'Fotoğraflarımın fal yorumu için yapay zekâ hizmetine gönderilmesini kabul ediyorum.',
+            style: TextStyle(fontSize: 14),
+          ),
+        ),
+        const SizedBox(height: 8),
+
         // Disclaimer
         Text(
-          'Bu yorum eğlence amaçlıdır ve profesyonel tavsiye yerine geçmez.',
+          'Yorumlar yapay zekâ ile hazırlanır ve eğlence amaçlıdır.',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: colorScheme.outline,
                 fontStyle: FontStyle.italic,
               ),
         ),
       ],
-    );
-  }
-}
-
-/// Fortune loading screen with GIF
-class _FortuneLoadingScreen extends StatefulWidget {
-  final VoidCallback onComplete;
-
-  const _FortuneLoadingScreen({required this.onComplete});
-
-  @override
-  State<_FortuneLoadingScreen> createState() => _FortuneLoadingScreenState();
-}
-
-class _FortuneLoadingScreenState extends State<_FortuneLoadingScreen> {
-  double _progress = 0.0;
-  String _statusText = 'Falınız hazırlanıyor...';
-  final List<String> _statusMessages = [
-    'Falınız hazırlanıyor...',
-    'Fincan şekilleri inceleniyor...',
-    'Semboller yorumlanıyor...',
-    'Falınız neredeyse hazır...',
-    'Son dokunuşlar yapılıyor...',
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-    _startLoadingAnimation();
-  }
-
-  void _startLoadingAnimation() async {
-    // Simulate 45 seconds loading (as per app_config artificial_delay_seconds)
-    const totalDuration = Duration(seconds: 45);
-    const updateInterval = Duration(milliseconds: 500);
-    final totalUpdates = totalDuration.inMilliseconds ~/ updateInterval.inMilliseconds;
-
-    for (int i = 0; i <= totalUpdates; i++) {
-      if (!mounted) return;
-
-      await Future.delayed(updateInterval);
-
-      if (!mounted) return;
-
-      setState(() {
-        _progress = i / totalUpdates;
-
-        // Update status text at certain points
-        final messageIndex = (i / totalUpdates * _statusMessages.length).floor();
-        if (messageIndex < _statusMessages.length) {
-          _statusText = _statusMessages[messageIndex];
-        }
-      });
-    }
-
-    // Navigate to result
-    if (mounted) {
-      widget.onComplete();
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Scaffold(
-      backgroundColor: const Color(0xFF1A1A2E),
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // GIF Animation
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
-                  child: Image.asset(
-                    'assets/videos/Creating_Fal.gif',
-                    width: 250,
-                    height: 250,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      // Fallback if GIF not found
-                      return Container(
-                        width: 250,
-                        height: 250,
-                        decoration: BoxDecoration(
-                          color: colorScheme.primary.withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: const Icon(
-                          Icons.coffee,
-                          size: 80,
-                          color: Colors.white54,
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(height: 40),
-
-                // Status text
-                const Text(
-                  'Falınız Bakılıyor...',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  _statusText,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white.withOpacity(0.7),
-                    fontSize: 16,
-                  ),
-                ),
-                const SizedBox(height: 32),
-
-                // Progress bar
-                SizedBox(
-                  width: 200,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: LinearProgressIndicator(
-                      value: _progress,
-                      minHeight: 8,
-                      backgroundColor: Colors.white.withOpacity(0.2),
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        colorScheme.primary,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // Percentage
-                Text(
-                  '${(_progress * 100).toInt()}%',
-                  style: TextStyle(
-                    color: Colors.white.withOpacity(0.6),
-                    fontSize: 14,
-                  ),
-                ),
-                const SizedBox(height: 40),
-
-                // Info text
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.notifications_active,
-                        color: Colors.white.withOpacity(0.7),
-                        size: 20,
-                      ),
-                      const SizedBox(width: 12),
-                      Flexible(
-                        child: Text(
-                          'Falınız hazır olduğunda\nbildirim alacaksınız',
-                          style: TextStyle(
-                            color: Colors.white.withOpacity(0.7),
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

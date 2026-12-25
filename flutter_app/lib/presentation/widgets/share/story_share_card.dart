@@ -45,11 +45,11 @@ class StoryShareCard extends StatelessWidget {
   List<Color> get _gradientColors {
     switch (type) {
       case ShareContentType.fortune:
-        return [const Color(0xFF4A0E4E), const Color(0xFF1A0A2E)];
+        return [const Color(0xFF4A0E4E), const Color(0xFF120A38)];
       case ShareContentType.dream:
         return [const Color(0xFF0D1B2A), const Color(0xFF1B263B)];
       case ShareContentType.astro:
-        return [const Color(0xFF2D1B69), const Color(0xFF1A1A2E)];
+        return [const Color(0xFF2D1B69), const Color(0xFF211658)];
     }
   }
 
@@ -210,7 +210,7 @@ class StoryShareCard extends StatelessWidget {
                   child: const Text(
                     'Sen de falına baktır!',
                     style: TextStyle(
-                      color: Color(0xFF1A0A2E),
+                      color: Color(0xFF120A38),
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
                     ),

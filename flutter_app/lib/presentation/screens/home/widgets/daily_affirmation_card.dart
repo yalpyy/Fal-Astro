@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/premium_theme.dart';
 import '../../../providers/auth_provider.dart';
+import '../../../widgets/common/fal_icon.dart';
 
 /// Provider for daily affirmation
 final dailyAffirmationProvider =
@@ -50,7 +51,7 @@ class DailyAffirmationCard extends ConsumerWidget {
               end: Alignment.bottomRight,
               colors: [
                 PremiumColors.primaryPurple.withOpacity(0.15),
-                PremiumColors.accentCyan.withOpacity(0.08),
+                PremiumColors.primaryPurple.withOpacity(0.08),
               ],
             ),
             borderRadius: BorderRadius.circular(PremiumRadius.xl),
@@ -75,15 +76,12 @@ class DailyAffirmationCard extends ConsumerWidget {
                           end: Alignment.bottomRight,
                           colors: [
                             PremiumColors.primaryPurple.withOpacity(0.3),
-                            PremiumColors.accentCyan.withOpacity(0.2),
+                            PremiumColors.primaryPurple.withOpacity(0.2),
                           ],
                         ),
                         borderRadius: BorderRadius.circular(PremiumRadius.md),
                       ),
-                      child: const Text(
-                        '✨',
-                        style: TextStyle(fontSize: 20),
-                      ),
+                      child: const FalIcon('✨', size: 20),
                     ),
                     const SizedBox(width: PremiumSpacing.md),
                     Expanded(
@@ -235,7 +233,7 @@ class _LuckyChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(icon, style: const TextStyle(fontSize: 14)),
+          FalIcon(icon, size: 14),
           const SizedBox(width: PremiumSpacing.xs),
           Text(
             label,

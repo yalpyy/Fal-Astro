@@ -9,6 +9,10 @@ abstract class Failure extends Equatable {
 
   @override
   List<Object?> get props => [message, code];
+
+  /// Kullanıcıya gösterilen metin; Equatable'ın sınıf adlı çıktısını ezer.
+  @override
+  String toString() => message;
 }
 
 /// Server/API related failures

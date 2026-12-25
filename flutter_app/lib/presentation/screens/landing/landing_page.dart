@@ -1,92 +1,53 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:video_player/video_player.dart';
 import '../../../core/theme/premium_theme.dart';
-import '../../providers/auth_provider.dart';
-import '../../providers/profile_provider.dart';
 import '../../router/route_names.dart';
+import '../../widgets/common/star_field.dart';
 
-/// Premium landing page with mystical video background
-class LandingPage extends ConsumerStatefulWidget {
+/// Üç sayfalık karşılama
+class LandingPage extends StatefulWidget {
   const LandingPage({super.key});
 
   @override
-  ConsumerState<LandingPage> createState() => _LandingPageState();
+  State<LandingPage> createState() => _LandingPageState();
 }
 
-class _LandingPageState extends ConsumerState<LandingPage>
-    with SingleTickerProviderStateMixin {
-  late VideoPlayerController _videoController;
-  late AnimationController _animController;
-  late Animation<double> _fadeAnimation;
-  late Animation<double> _scaleAnimation;
-  bool _isVideoInitialized = false;
+class _LandingPageState extends State<LandingPage> {
+  static const _pages = [
+    ('hero', 'Kahveni iç, fincanını kapat', 'Fotoğrafını gönder, falın demlensin. Hazır olunca haber veririz.'),
+    ('tarot', 'Her güne üç kart', 'Aklından bir soru geçir, desteden seç. Kartların gün boyu seninle.'),
+    ('ruya', 'Rüyanda ne gördün?', 'Uyanınca anlat, içindeki işaretleri birlikte okuyalım.'),
+  ];
+
+  final _controller = PageController();
+  int _page = 0;
 
   @override
-  void initState() {
-    super.initState();
-    _initializeVideo();
-    _initAnimations();
-  }
-
-  void _initAnimations() {
-    _animController = AnimationController(
-      vsync: this,
-      duration: PremiumDurations.slow,
-    );
-
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _animController, curve: Curves.easeOut),
-    );
-
-    _scaleAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
-      CurvedAnimation(parent: _animController, curve: Curves.easeOutBack),
-    );
-
-    _animController.forward();
-  }
-
-  Future<void> _initializeVideo() async {
-    _videoController = VideoPlayerController.asset(
-      'assets/videos/login_bg.mp4',
-    );
-
-    try {
-      await _videoController.initialize();
-      _videoController.setLooping(true);
-      _videoController.setVolume(0);
-      _videoController.play();
-
-      if (mounted) {
-        setState(() {
-          _isVideoInitialized = true;
-        });
-      }
-    } catch (e) {
-      debugPrint('Video initialization error: $e');
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Sayfa geçişi takılmasın diye çizimler önceden yüklenir
+    for (final p in _pages) {
+      precacheImage(AssetImage('assets/images/${p.$1}.jpg'), context);
     }
   }
 
   @override
   void dispose() {
-    _videoController.dispose();
-    _animController.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
-  void _onStartPressed() {
-    final authState = ref.read(authProvider);
-    final profileState = ref.read(profileProvider);
-
-    if (authState.isAuthenticated) {
-      if (profileState.isOnboarded) {
-        context.goNamed(RouteNames.home);
-      } else {
-        context.goNamed(RouteNames.onboarding);
-      }
-    } else {
+  void _next() {
+    if (_page == _pages.length - 1) {
+      // Hedef ekranı router seçer (giriş, tanışma, ana sayfa ya da admin)
       context.goNamed(RouteNames.auth);
+    } else if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.jumpToPage(_page + 1);
+    } else {
+      _controller.nextPage(
+        duration: const Duration(milliseconds: 420),
+        curve: Curves.easeOutCubic,
+      );
     }
   }
 
@@ -95,218 +56,50 @@ class _LandingPageState extends ConsumerState<LandingPage>
     return Scaffold(
       backgroundColor: PremiumColors.backgroundDark,
       body: Stack(
-        fit: StackFit.expand,
         children: [
-          // Video Background
-          if (_isVideoInitialized)
-            SizedBox.expand(
-              child: FittedBox(
-                fit: BoxFit.cover,
-                child: SizedBox(
-                  width: _videoController.value.size.width,
-                  height: _videoController.value.size.height,
-                  child: VideoPlayer(_videoController),
-                ),
-              ),
-            )
-          else
-            // Premium gradient fallback
-            Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    PremiumColors.backgroundDark,
-                    const Color(0xFF1A1A2E),
-                    PremiumColors.primaryPurpleDark,
-                  ],
-                ),
-              ),
-            ),
-
-          // Dark overlay with gradient
-          Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.black.withOpacity(0.4),
-                  Colors.black.withOpacity(0.6),
-                  Colors.black.withOpacity(0.8),
-                ],
-              ),
-            ),
+          PageView.builder(
+            controller: _controller,
+            itemCount: _pages.length,
+            onPageChanged: (i) => setState(() => _page = i),
+            itemBuilder: (context, i) => _IntroPage(page: _pages[i]),
           ),
-
-          // Foreground Content with animations
+          const Positioned.fill(child: StarField()),
           SafeArea(
-            child: AnimatedBuilder(
-              animation: _animController,
-              builder: (context, child) {
-                return Opacity(
-                  opacity: _fadeAnimation.value,
-                  child: Transform.scale(
-                    scale: _scaleAnimation.value,
-                    child: child,
-                  ),
-                );
-              },
+            child: Align(
+              alignment: Alignment.bottomCenter,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Column(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+                child: Row(
                   children: [
-                    const SizedBox(height: 60),
-
-                    // Title with glow
-                    ShaderMask(
-                      shaderCallback: (bounds) => LinearGradient(
-                        colors: [
-                          PremiumColors.primaryPurple,
-                          PremiumColors.accentCyan,
-                          PremiumColors.primaryPurple,
-                        ],
-                      ).createShader(bounds),
-                      child: const Text(
-                        'Fal & Astro',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 40,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 3,
+                    for (var i = 0; i < _pages.length; i++)
+                      AnimatedContainer(
+                        duration: PremiumDurations.normal,
+                        margin: const EdgeInsets.only(right: 7),
+                        width: i == _page ? 26 : 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: i == _page
+                              ? PremiumColors.premiumGold
+                              : PremiumColors.borderSubtle,
+                          borderRadius: BorderRadius.circular(4),
                         ),
                       ),
-                    ),
-
-                    const SizedBox(height: 48),
-
-                    // Logo with glow effect
-                    Container(
-                      width: 140,
-                      height: 140,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            PremiumColors.primaryPurple.withOpacity(0.3),
-                            PremiumColors.accentCyan.withOpacity(0.2),
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(40),
-                        border: Border.all(
-                          color: PremiumColors.primaryPurple.withOpacity(0.5),
-                          width: 2,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: PremiumColors.primaryPurple.withOpacity(0.4),
-                            blurRadius: 30,
-                            spreadRadius: 5,
-                          ),
-                          BoxShadow(
-                            color: PremiumColors.accentCyan.withOpacity(0.2),
-                            blurRadius: 40,
-                            spreadRadius: 10,
-                          ),
-                        ],
-                      ),
-                      child: const Center(
-                        child: Text(
-                          '✨',
-                          style: TextStyle(fontSize: 60),
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 40),
-
-                    // Welcome Text
-                    const Text(
-                      'Hoşgeldiniz',
-                      style: TextStyle(
-                        color: PremiumColors.textPrimary,
-                        fontSize: 32,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1,
-                      ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // Subtitle
-                    Text(
-                      MysticalStrings.greeting,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: PremiumColors.textSecondary,
-                        fontSize: 16,
-                        height: 1.6,
-                      ),
-                    ),
-
-                    const SizedBox(height: 8),
-
-                    Text(
-                      'Kahve falı ve kişisel astroloji deneyiminiz\nburada başlıyor',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: PremiumColors.textTertiary,
-                        fontSize: 14,
-                        height: 1.5,
-                      ),
-                    ),
-
                     const Spacer(),
-
-                    // Premium Start Button
-                    _PremiumStartButton(
-                      text: 'Hazırsak Başlayalım',
-                      onPressed: _onStartPressed,
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    // KVKK Links
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        _LegalLink(
-                          text: 'Gizlilik Sözleşmesi',
-                          onTap: () => context.pushNamed(RouteNames.privacyPolicy),
+                    FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: PremiumColors.premiumGold,
+                        foregroundColor: PremiumColors.backgroundDark,
+                        minimumSize: const Size(132, 56),
+                        shape: const StadiumBorder(),
+                        textStyle: const TextStyle(
+                          fontFamily: 'Figtree',
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
                         ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: Text(
-                            '•',
-                            style: TextStyle(
-                              color: PremiumColors.textTertiary,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ),
-                        _LegalLink(
-                          text: 'Kullanım Koşulları',
-                          onTap: () => context.pushNamed(RouteNames.termsOfService),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // KVKK Notice
-                    Text(
-                      'Devam ederek KVKK kapsamındaki\naydınlatma metnini kabul etmiş olursunuz.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: PremiumColors.textTertiary.withOpacity(0.7),
-                        fontSize: 11,
-                        height: 1.4,
                       ),
+                      onPressed: _next,
+                      child: Text(_page == _pages.length - 1 ? 'Başla' : 'Devam'),
                     ),
-
-                    const SizedBox(height: 24),
                   ],
                 ),
               ),
@@ -318,100 +111,64 @@ class _LandingPageState extends ConsumerState<LandingPage>
   }
 }
 
-/// Premium gradient button with glow
-class _PremiumStartButton extends StatelessWidget {
-  final String text;
-  final VoidCallback onPressed;
+class _IntroPage extends StatelessWidget {
+  final (String, String, String) page;
 
-  const _PremiumStartButton({
-    required this.text,
-    required this.onPressed,
-  });
+  const _IntroPage({required this.page});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      height: 60,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [
-            PremiumColors.primaryPurple,
-            Color(0xFF9333EA),
-            PremiumColors.accentCyan,
-          ],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-        ),
-        borderRadius: BorderRadius.circular(PremiumRadius.full),
-        boxShadow: [
-          BoxShadow(
-            color: PremiumColors.primaryPurple.withOpacity(0.5),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-          BoxShadow(
-            color: PremiumColors.accentCyan.withOpacity(0.3),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onPressed,
-          borderRadius: BorderRadius.circular(PremiumRadius.full),
-          child: Center(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Text(
-                  '✨',
-                  style: TextStyle(fontSize: 20),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset('assets/images/${page.$1}.jpg', fit: BoxFit.cover),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment(0, .55),
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x00120A38), Color(0xFF120A38)],
+                  ),
                 ),
-                const SizedBox(width: 12),
+              ),
+            ],
+          ),
+        ),
+        SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 12, 24, 108),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(
-                  text,
+                  page.$2,
                   style: const TextStyle(
+                    fontFamily: 'Lora',
+                    fontWeight: FontWeight.w700,
                     color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.5,
+                    fontSize: 36,
+                    height: 1.12,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  page.$3,
+                  style: const TextStyle(
+                    color: PremiumColors.textSecondary,
+                    fontSize: 17,
+                    height: 1.45,
                   ),
                 ),
               ],
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Legal link widget
-class _LegalLink extends StatelessWidget {
-  final String text;
-  final VoidCallback onTap;
-
-  const _LegalLink({
-    required this.text,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Text(
-        text,
-        style: TextStyle(
-          color: PremiumColors.textSecondary,
-          fontSize: 12,
-          decoration: TextDecoration.underline,
-          decorationColor: PremiumColors.textTertiary,
-        ),
-      ),
+      ],
     );
   }
 }

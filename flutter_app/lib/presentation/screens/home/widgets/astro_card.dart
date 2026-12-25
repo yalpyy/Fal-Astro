@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/premium_theme.dart';
 import '../../../../data/models/daily_astro.dart';
 import '../../../widgets/premium/energy_ring.dart';
+import '../../../widgets/common/fal_icon.dart';
 
 /// Premium daily astro card on home screen
 class AstroCard extends StatelessWidget {
@@ -40,13 +41,6 @@ class AstroCard extends StatelessWidget {
             color: PremiumColors.borderSubtle,
             width: 1,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: PremiumColors.accentCyan.withOpacity(0.1),
-              blurRadius: 20,
-              spreadRadius: 2,
-            ),
-          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -61,16 +55,13 @@ class AstroCard extends StatelessWidget {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        PremiumColors.accentCyan.withOpacity(0.2),
+                        PremiumColors.primaryPurple.withOpacity(0.2),
                         PremiumColors.primaryPurple.withOpacity(0.1),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(PremiumRadius.md),
                   ),
-                  child: const Text(
-                    '✨',
-                    style: TextStyle(fontSize: 24),
-                  ),
+                  child: const FalIcon('✨', size: 24),
                 ),
                 const SizedBox(width: PremiumSpacing.md),
                 Expanded(
@@ -198,10 +189,7 @@ class AstroCard extends StatelessWidget {
                 padding: const EdgeInsets.all(PremiumSpacing.xl),
                 child: Column(
                   children: [
-                    const Text(
-                      '🌟',
-                      style: TextStyle(fontSize: 40),
-                    ),
+                    const FalIcon('🌟', size: 40),
                     const SizedBox(height: PremiumSpacing.md),
                     Text(
                       MysticalStrings.greeting,
@@ -252,7 +240,7 @@ class _MiniEnergyRing extends StatelessWidget {
                 size: 56,
                 strokeWidth: 4,
               ),
-              Text(icon, style: const TextStyle(fontSize: 20)),
+              FalIcon(icon, size: 20),
             ],
           ),
         ),
@@ -297,7 +285,7 @@ class _PremiumChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(icon, style: const TextStyle(fontSize: 14)),
+          FalIcon(icon, size: 14),
           const SizedBox(width: PremiumSpacing.xs),
           Text(
             label,

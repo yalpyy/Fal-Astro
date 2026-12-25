@@ -54,6 +54,13 @@ class AuthRepository {
         throw const AuthException('Sign up failed');
       }
 
+      // E-posta onayı açıksa oturum henüz başlamaz
+      if (response.session == null) {
+        throw const AuthFailure(
+          'E-postanıza gönderilen bağlantıyla hesabınızı onaylayıp giriş yapın.',
+        );
+      }
+
       return response.user!;
     } on AuthException catch (e) {
       throw AuthFailure(_mapAuthError(e.message));
@@ -148,7 +155,8 @@ class AuthRepository {
   }
 
   String _mapAuthError(String message) {
-    if (message.contains('Invalid login credentials')) {
+    if (message.contains('Invalid login credentials') ||
+        message.contains('invalid_credentials')) {
       return 'E-posta veya şifre hatalı';
     }
     if (message.contains('Email not confirmed')) {
@@ -163,6 +171,9 @@ class AuthRepository {
     if (message.contains('Invalid email')) {
       return 'Geçersiz e-posta adresi';
     }
-    return message;
+    if (message.contains('rate limit')) {
+      return 'Çok fazla deneme yapıldı. Biraz bekleyip tekrar deneyin.';
+    }
+    return 'İşlem tamamlanamadı. Bağlantınızı kontrol edip tekrar deneyin.';
   }
 }

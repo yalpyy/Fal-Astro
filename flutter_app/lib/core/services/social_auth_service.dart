@@ -16,8 +16,11 @@ class SocialAuthService {
   final _supabase = Supabase.instance.client;
 
   // Google Sign In configuration
-  // Replace with your actual Web Client ID from Google Cloud Console
-  static const String _webClientId = 'YOUR_WEB_CLIENT_ID.apps.googleusercontent.com';
+  // --dart-define=GOOGLE_WEB_CLIENT_ID=... ile verilir
+  static const String _webClientId =
+      String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
+
+  static bool get isGoogleConfigured => _webClientId.isNotEmpty;
   static const String _iosClientId = 'YOUR_IOS_CLIENT_ID.apps.googleusercontent.com';
 
   /// Sign in with Google

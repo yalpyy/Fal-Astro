@@ -4,12 +4,12 @@ import 'package:intl/intl.dart';
 
 /// Credit transaction type
 enum CreditTransactionType {
-  purchase('Satın Alma', Icons.add_circle, Color(0xFF4ADE80)),
+  purchase('Satın Alma', Icons.add_circle, Color(0xFF8CC48A)),
   fortuneReading('Fal Bakımı', Icons.coffee, Color(0xFFFF6B6B)),
-  astroReport('Astro Rapor', Icons.stars, Color(0xFF9B59B6)),
+  astroReport('Astro Rapor', Icons.stars, Color(0xFF8B7BFF)),
   dreamInterpretation('Rüya Yorumu', Icons.nights_stay, Color(0xFF3498DB)),
-  bonus('Bonus', Icons.card_giftcard, Color(0xFFFFD700)),
-  refund('İade', Icons.replay, Color(0xFF4A9DFF));
+  bonus('Bonus', Icons.card_giftcard, Color(0xFFFFD76A)),
+  refund('İade', Icons.replay, Color(0xFF7FA3F0));
 
   final String label;
   final IconData icon;
@@ -127,7 +127,7 @@ class CreditHistoryScreen extends ConsumerWidget {
     final balance = ref.watch(creditBalanceProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D1A),
+      backgroundColor: const Color(0xFF170E45),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -200,7 +200,7 @@ class CreditHistoryScreen extends ConsumerWidget {
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: const Color(0xFF1A1A2E),
+            color: const Color(0xFF211658),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: Colors.white.withOpacity(0.1),
@@ -224,20 +224,13 @@ class CreditHistoryScreen extends ConsumerWidget {
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              const Color(0xFF7C3AED),
-              const Color(0xFF5B21B6),
+              const Color(0xFF8B7BFF),
+              const Color(0xFF5B4BE0),
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF7C3AED).withOpacity(0.4),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            ),
-          ],
         ),
         child: Row(
           children: [
@@ -360,7 +353,7 @@ class CreditHistoryScreen extends ConsumerWidget {
             // Transactions for this date
             Container(
               decoration: BoxDecoration(
-                color: const Color(0xFF1A1A2E),
+                color: const Color(0xFF211658),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                   color: Colors.white.withOpacity(0.1),
@@ -464,7 +457,7 @@ class _TransactionItem extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: transaction.isCredit
-                      ? const Color(0xFF4ADE80).withOpacity(0.15)
+                      ? const Color(0xFF8CC48A).withOpacity(0.15)
                       : const Color(0xFFFF6B6B).withOpacity(0.15),
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -472,7 +465,7 @@ class _TransactionItem extends StatelessWidget {
                   '${transaction.isCredit ? '+' : '-'}${transaction.amount}',
                   style: TextStyle(
                     color: transaction.isCredit
-                        ? const Color(0xFF4ADE80)
+                        ? const Color(0xFF8CC48A)
                         : const Color(0xFFFF6B6B),
                     fontSize: 15,
                     fontWeight: FontWeight.bold,

@@ -144,8 +144,8 @@ class NotificationService {
 
     await _notifications.zonedSchedule(
       id,
-      'Falınız Hazır! ☕',
-      'Kahve falınız yorumlandı. Hemen görüntülemek için tıklayın.',
+      'Falın hazır',
+      'Fincanında ne çıktığına bakmak için dokun.',
       tz.TZDateTime.from(scheduledTime, tz.local),
       const NotificationDetails(
         android: AndroidNotificationDetails(

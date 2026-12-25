@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/premium_theme.dart';
 import 'subscription_provider.dart';
+import '../widgets/common/fal_icon.dart';
 
 // ═══════════════════════════════════════════════════════════════════
 // PREMIUM UX PROVIDERS
@@ -168,7 +169,7 @@ class _DefaultLockedWidget extends StatelessWidget {
                 color: PremiumColors.premiumGold.withOpacity(0.15),
                 shape: BoxShape.circle,
               ),
-              child: const Text('👑', style: TextStyle(fontSize: 28)),
+              child: const FalIcon('👑', size: 28),
             ),
             const SizedBox(height: PremiumSpacing.md),
             const Text(
@@ -268,15 +269,8 @@ Future<bool?> showPremiumUpgradePrompt(
                     PremiumColors.premiumGold.withOpacity(0.1),
                   ],
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: PremiumColors.premiumGold.withOpacity(0.3),
-                    blurRadius: 20,
-                    spreadRadius: 4,
-                  ),
-                ],
               ),
-              child: const Text('👑', style: TextStyle(fontSize: 40)),
+              child: const FalIcon('👑', size: 40),
             ),
             const SizedBox(height: PremiumSpacing.lg),
 
@@ -318,13 +312,6 @@ Future<bool?> showPremiumUpgradePrompt(
                     ],
                   ),
                   borderRadius: BorderRadius.circular(PremiumRadius.lg),
-                  boxShadow: [
-                    BoxShadow(
-                      color: PremiumColors.premiumGold.withOpacity(0.4),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
                 ),
                 child: Text(
                   ctaText ?? 'Özel Rehber\'e Geç',

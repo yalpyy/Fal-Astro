@@ -3,9 +3,9 @@
     "short_name": "FalAstro",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "Coffee fortune reading and personalized astrology app",
+    "background_color": "#0A0A14",
+    "theme_color": "#0A0A14",
+    "description": "Kahve falı, rüya yorumu ve kişisel astroloji",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

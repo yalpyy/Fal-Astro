@@ -5,30 +5,30 @@ class AppColors {
   AppColors._();
 
   // Primary Colors
-  static const Color primaryLight = Color(0xFF6B4EE6);
-  static const Color primaryDark = Color(0xFF9B7EFF);
+  static const Color primaryLight = Color(0xFF5B4BE0);
+  static const Color primaryDark = Color(0xFF9C8EFF);
 
   // Secondary Colors
-  static const Color secondaryLight = Color(0xFFE6A94E);
-  static const Color secondaryDark = Color(0xFFFFD07E);
+  static const Color secondaryLight = Color(0xFF2C6FBF);
+  static const Color secondaryDark = Color(0xFF9CCBF5);
 
   // Background Colors
-  static const Color backgroundLight = Color(0xFFF8F6FF);
-  static const Color backgroundDark = Color(0xFF1A1625);
+  static const Color backgroundLight = Color(0xFFF4F2FF);
+  static const Color backgroundDark = Color(0xFF120A38);
 
   // Surface Colors
   static const Color surfaceLight = Color(0xFFFFFFFF);
-  static const Color surfaceDark = Color(0xFF2D2640);
+  static const Color surfaceDark = Color(0xFF211658);
 
   // Card Colors
   static const Color cardLight = Color(0xFFFFFFFF);
-  static const Color cardDark = Color(0xFF362F4A);
+  static const Color cardDark = Color(0xFF211658);
 
   // Text Colors
-  static const Color textPrimaryLight = Color(0xFF1A1625);
-  static const Color textPrimaryDark = Color(0xFFF8F6FF);
-  static const Color textSecondaryLight = Color(0xFF6B6880);
-  static const Color textSecondaryDark = Color(0xFFB0A8C4);
+  static const Color textPrimaryLight = Color(0xFF1B1147);
+  static const Color textPrimaryDark = Color(0xFFFFFFFF);
+  static const Color textSecondaryLight = Color(0xFF5D5590);
+  static const Color textSecondaryDark = Color(0xFFCFC9F2);
 
   // Accent Colors
   static const Color success = Color(0xFF4CAF50);

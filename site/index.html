@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Fal Astro</title>
+<meta name="description" content="Kahve falı, günlük tarot, rüya yorumu ve burçlar tek uygulamada.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#120A38">
+<meta property="og:title" content="Fal Astro"><meta property="og:description" content="Kahve falı, günlük tarot, rüya yorumu ve burçlar tek uygulamada.">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Lora:wght@700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#120A38;--v:#5B4BE0;--y:#FFD76A;--t:#CFC9F2}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:#fff;font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lora,Georgia,serif;line-height:1.1;margin:0}
+p{margin:0;color:var(--t)}img{display:block;max-width:100%}a{color:inherit}
+:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+.w{max-width:1200px;margin:auto;padding-inline:max(20px,4vw)}
+nav{display:flex;align-items:center;gap:12px;padding-block:18px;font:700 22px Lora,serif}
+nav img{width:42px;border-radius:11px}nav a{margin-left:auto;font:600 16px Figtree,sans-serif;padding:10px 0}
+#sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero{position:relative;overflow:hidden}
+.hero .w{position:relative}
+.top{display:grid;grid-template-columns:1fr 1.25fr;gap:40px;align-items:center;padding-block:24px 70px}
+h1{font-size:clamp(40px,5.6vw,68px)}
+.top p{font-size:19px;margin:18px 0 26px;max-width:34ch}
+.soon{display:inline-block;background:var(--y);color:var(--bg);font-weight:600;border-radius:30px;padding:14px 26px}
+.trio{display:flex;justify-content:center;align-items:center}
+.ph{border:7px solid #2A1D6B;border-radius:38px;overflow:hidden;background:var(--bg);width:36%;flex:none;box-shadow:0 24px 50px #0008}
+.ph:nth-child(1){margin-right:-5%}.ph:nth-child(2){width:41%;z-index:1}.ph:nth-child(3){margin-left:-5%}
+.band{background:var(--v);padding-block:64px}.band p{color:#EDEAFF}
+h2{font-size:clamp(30px,4vw,46px);margin-bottom:28px}
+.mos{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.mos figure{margin:0;position:relative;border-radius:22px;overflow:hidden;aspect-ratio:3/4}
+.mos figure:first-child{grid-column:span 2;aspect-ratio:auto}
+.mos img{width:100%;height:100%;object-fit:cover;position:absolute}
+.mos figcaption{position:absolute;inset:auto 0 0;padding:50px 18px 16px;background:linear-gradient(#0B073000,#0B0730ee);line-height:1.4;font-size:16px}
+.mos b{display:block;font:700 24px/1.2 Lora,serif}
+.how{display:grid;grid-template-columns:1fr 1.3fr;gap:50px;align-items:center;padding-block:76px}
+.how .ph{width:min(100%,310px);margin:auto}
+ol{margin:0;padding:0;list-style:none;display:grid;gap:26px}li{display:grid;grid-template-columns:44px 1fr;gap:16px}
+li svg{width:44px;fill:var(--y)}h3{font-size:24px;margin-bottom:4px}
+.pics{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 max(20px,4vw) 14px}
+.pics .ph{width:250px;scroll-snap-align:center;margin:0;box-shadow:none}
+@media(min-width:1200px){.pics{justify-content:center}}
+footer{padding-block:54px 40px;font-size:15px}footer p+p{margin-top:8px}
+@media(max-width:800px){.top,.how{grid-template-columns:1fr}.mos{grid-template-columns:1fr 1fr}.mos figure:first-child{aspect-ratio:16/10}.mos b{font-size:20px}.mos figcaption{font-size:14px;padding:44px 12px 12px}.trio{order:0}.ph{border-width:5px;border-radius:26px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header class="hero"><canvas id="sky" aria-hidden="true"></canvas><div class="w">
+<nav><img src="img/icon.png" alt="">Fal Astro<a href="#ekranlar">Ekranlar</a></nav>
+<div class="top"><div><h1>Kahveni iç, fincanını kapat</h1><p>Kahve falın, günlük tarotun, rüyan ve burcun tek uygulamada.</p><span class="soon">iPhone için yakında</span></div>
+<div class="trio"><div class="ph"><img src="img/s_acilis.jpg" alt="Karşılama ekranı"></div><div class="ph"><img src="img/s_ana.jpg" alt="Ana ekran: fal türleri"></div><div class="ph"><img src="img/s_tarot.jpg" alt="Günlük tarot ekranı"></div></div></div>
+</div></header>
+<section class="band"><div class="w"><h2>Bugün hangisine bakalım?</h2><div class="mos">
+<figure><img src="img/kahve.jpg" alt=""><figcaption><b>Kahve falı</b>Fincanının fotoğrafını gönder, 15-30 dakikada hazır.</figcaption></figure>
+<figure><img src="img/tarot.jpg" alt=""><figcaption><b>Günlük tarot</b>Her gün üç kart</figcaption></figure>
+<figure><img src="img/ruya.jpg" alt=""><figcaption><b>Rüya yorumu</b>Yaz ya da sesle anlat</figcaption></figure>
+<figure><img src="img/burclar.jpg" alt=""><figcaption><b>Burçlar</b>On iki burç, her gün</figcaption></figure>
+<figure><img src="img/uyum.jpg" alt=""><figcaption><b>Burç uyumu</b>İki burcu yan yana koy</figcaption></figure>
+<figure style="grid-column:span 2;aspect-ratio:auto;min-height:200px"><img src="img/harita.jpg" alt=""><figcaption><b>Doğum haritası</b>Doğum tarihin, saatin ve şehrinle</figcaption></figure>
+</div></div></section>
+<section class="w how"><div class="ph"><img src="img/s_fal.jpg" alt="Fincan fotoğrafı ekleme ekranı"></div><div><h2>Falın nasıl hazırlanır?</h2><ol id="ol"></ol></div></section>
+<section id="ekranlar"><div class="w"><h2>Uygulamadan ekranlar</h2></div><div class="pics" id="pics" tabindex="0" aria-label="Ekran görüntüleri"></div></section>
+<footer class="w"><p>Yorumlar yapay zekâ ile hazırlanır ve eğlence amaçlıdır. Sağlık, hukuk ve para kararların için uzmana danış.</p><p><a href="gizlilik">Gizlilik ve KVKK</a></p></footer>
+<script>{
+const $=i=>document.getElementById(i);
+$('ol').innerHTML=[['Fotoğrafını çek','Fincanını iki açıdan, istersen tabağını da ekle.'],['Niyetini seç','Aşk, para, kariyer ya da genel.'],['Demlenmesini bekle','15-30 dakika sonra bildirim gelir, falın seni bekler.']].map(([a,b])=>`<li><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 2Q22 22 36 22Q22 22 22 42Q22 22 8 22Q22 22 22 2Z"/></svg><div><h3>${a}</h3><p>${b}</p></div></li>`).join('');
+$('pics').innerHTML=[['giris','Giriş ekranı'],['ruya','Rüya yorumu ekranı'],['burc','Burçlar ekranı'],['pro','Pro üyelik ekranı, örnek fiyatlarla'],['profil','Profil ekranı']].map(([a,b])=>`<div class="ph"><img loading="lazy" src="img/s_${a}.jpg" alt="${b}"></div>`).join('');
+const c=$('sky'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let W,H,on=true;
+const st=Array.from({length:70},(_,i)=>[Math.random(),Math.random(),i%7?Math.random()*1.3+.6:Math.random()*5+5,Math.random()*6.3,Math.random()+.4]);
+const size=()=>{W=c.width=c.clientWidth;H=c.height=c.clientHeight;if(still)draw(0)};
+function draw(t){x.clearRect(0,0,W,H);for(const [a,b,r,p,s] of st){const g=.5+.5*Math.sin(t/900*s+p),X=a*W,Y=b*H;x.globalAlpha=.25+.7*g;x.fillStyle=r>4?'#FFE9A3':'#fff';x.beginPath();if(r<4)x.arc(X,Y,r,0,7);else{const h=r*(.7+.3*g),w=h*.6;x.moveTo(X,Y-h);x.quadraticCurveTo(X,Y,X+w,Y);x.quadraticCurveTo(X,Y,X,Y+h);x.quadraticCurveTo(X,Y,X-w,Y);x.quadraticCurveTo(X,Y,X,Y-h)}x.fill()}}
+const loop=t=>{if(on)draw(t);requestAnimationFrame(loop)};
+const io=new IntersectionObserver(e=>on=e[0].isIntersecting);io.observe(c);const ro=new ResizeObserver(size);ro.observe(c);size();if(!still)requestAnimationFrame(loop)}
+</script></body></html>

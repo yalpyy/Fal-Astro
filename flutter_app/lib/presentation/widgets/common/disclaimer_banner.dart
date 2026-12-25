@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/premium_theme.dart';
+import '../../widgets/common/fal_icon.dart';
 
 /// Premium disclaimer banner for entertainment purposes
 class DisclaimerBanner extends StatelessWidget {
@@ -27,10 +28,7 @@ class DisclaimerBanner extends StatelessWidget {
               color: PremiumColors.primaryPurple.withOpacity(0.1),
               borderRadius: BorderRadius.circular(PremiumRadius.sm),
             ),
-            child: const Text(
-              '✨',
-              style: TextStyle(fontSize: 14),
-            ),
+            child: const FalIcon('✨', size: 14),
           ),
           const SizedBox(width: PremiumSpacing.sm),
           Expanded(

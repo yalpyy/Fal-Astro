@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/services/horoscope_service.dart';
 import '../../../data/services/tts_service.dart';
 import 'daily_horoscope_screen.dart';
+import '../../widgets/common/fal_icon.dart';
 
 /// Horoscope service provider
 final horoscopeServiceProvider = Provider((ref) => HoroscopeService());
@@ -76,7 +77,7 @@ class _ZodiacDetailScreenState extends ConsumerState<ZodiacDetailScreen> {
     );
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D1A),
+      backgroundColor: const Color(0xFF170E45),
       body: SafeArea(
         child: Column(
           children: [
@@ -135,7 +136,7 @@ class _ZodiacDetailScreenState extends ConsumerState<ZodiacDetailScreen> {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: const Color(0xFF1A1A2E),
+                color: const Color(0xFF211658),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: Colors.white.withOpacity(0.1),
@@ -155,7 +156,7 @@ class _ZodiacDetailScreenState extends ConsumerState<ZodiacDetailScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0xFF1A1A2E),
+                color: const Color(0xFF211658),
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(
                   color: Colors.white.withOpacity(0.15),
@@ -164,10 +165,7 @@ class _ZodiacDetailScreenState extends ConsumerState<ZodiacDetailScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    zodiac.symbol,
-                    style: const TextStyle(fontSize: 18),
-                  ),
+                  FalIcon(zodiac.symbol, size: 18),
                   const SizedBox(width: 8),
                   Text(
                     zodiac.name,
@@ -195,7 +193,7 @@ class _ZodiacDetailScreenState extends ConsumerState<ZodiacDetailScreen> {
   void _showZodiacPicker(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A1A2E),
+      backgroundColor: const Color(0xFF211658),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -257,10 +255,7 @@ class _ZodiacDetailScreenState extends ConsumerState<ZodiacDetailScreen> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(
-                              sign.symbol,
-                              style: const TextStyle(fontSize: 28),
-                            ),
+                            FalIcon(sign.symbol, size: 28),
                             const SizedBox(height: 4),
                             Text(
                               sign.name,
@@ -406,7 +401,7 @@ class _ZodiacDetailScreenState extends ConsumerState<ZodiacDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1A2E),
+        color: const Color(0xFF211658),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: Colors.white.withOpacity(0.1),
@@ -428,10 +423,10 @@ class _ZodiacDetailScreenState extends ConsumerState<ZodiacDetailScreen> {
           // Career score
           _buildScoreRow(
             icon: Icons.work_outline,
-            iconColor: const Color(0xFF4A9DFF),
+            iconColor: const Color(0xFF7FA3F0),
             label: 'Kariyer',
             score: horoscope.careerScore,
-            barColor: const Color(0xFF4A9DFF),
+            barColor: const Color(0xFF7FA3F0),
           ),
 
           const SizedBox(height: 16),
@@ -450,10 +445,10 @@ class _ZodiacDetailScreenState extends ConsumerState<ZodiacDetailScreen> {
           // Money score
           _buildScoreRow(
             icon: Icons.attach_money,
-            iconColor: const Color(0xFF4ADE80),
+            iconColor: const Color(0xFF8CC48A),
             label: 'Para',
             score: horoscope.moneyScore,
-            barColor: const Color(0xFF4ADE80),
+            barColor: const Color(0xFF8CC48A),
           ),
         ],
       ),
@@ -528,7 +523,7 @@ class _ZodiacDetailScreenState extends ConsumerState<ZodiacDetailScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         decoration: BoxDecoration(
-          color: const Color(0xFF1A1A2E),
+          color: const Color(0xFF211658),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: Colors.white.withOpacity(0.1),
@@ -614,18 +609,11 @@ class _ZodiacDetailScreenState extends ConsumerState<ZodiacDetailScreen> {
       height: 56,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF7C3AED), Color(0xFF5B21B6)],
+          colors: [Color(0xFF8B7BFF), Color(0xFF5B4BE0)],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF7C3AED).withOpacity(0.4),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
       ),
       child: Material(
         color: Colors.transparent,
@@ -667,7 +655,7 @@ class _ZodiacDetailScreenState extends ConsumerState<ZodiacDetailScreen> {
       showModalBottomSheet(
         context: context,
         isScrollControlled: true,
-        backgroundColor: const Color(0xFF0D0D1A),
+        backgroundColor: const Color(0xFF170E45),
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
@@ -696,7 +684,7 @@ class _ZodiacDetailScreenState extends ConsumerState<ZodiacDetailScreen> {
                     const SizedBox(height: 24),
                     Row(
                       children: [
-                        const Icon(Icons.auto_awesome, color: Color(0xFF7C3AED)),
+                        const Icon(Icons.auto_awesome, color: Color(0xFF8B7BFF)),
                         const SizedBox(width: 8),
                         const Text(
                           'Detaylı Yorum',
@@ -782,7 +770,7 @@ class _ZodiacDetailScreenState extends ConsumerState<ZodiacDetailScreen> {
         ),
         child: Column(
           children: [
-            Icon(icon, color: const Color(0xFF7C3AED), size: 20),
+            Icon(icon, color: const Color(0xFF8B7BFF), size: 20),
             const SizedBox(height: 6),
             Text(
               label,

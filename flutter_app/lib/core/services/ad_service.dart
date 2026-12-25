@@ -12,21 +12,23 @@ class AdService {
   RewardedAd? _rewardedAd;
   bool _isRewardedAdReady = false;
 
-  /// Test ad unit IDs (replace with real IDs in production)
+  /// Yayın kimlikleri --dart-define ile verilir
+  static const _androidRewardedId =
+      String.fromEnvironment('ADMOB_ANDROID_REWARDED_ID');
+  static const _iosRewardedId =
+      String.fromEnvironment('ADMOB_IOS_REWARDED_ID');
+
+  /// Debug'da Google'ın test kimliği; yayında kimlik yoksa boş döner
   String get _rewardedAdUnitId {
-    if (kDebugMode) {
-      // Test ad unit IDs
-      if (Platform.isAndroid) {
-        return 'ca-app-pub-3940256099942544/5224354917';
-      } else if (Platform.isIOS) {
-        return 'ca-app-pub-3940256099942544/1712485313';
-      }
-    }
-    // Production ad unit IDs - replace with your actual IDs
     if (Platform.isAndroid) {
-      return 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX'; // Android rewarded
-    } else if (Platform.isIOS) {
-      return 'ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX'; // iOS rewarded
+      return kDebugMode
+          ? 'ca-app-pub-3940256099942544/5224354917'
+          : _androidRewardedId;
+    }
+    if (Platform.isIOS) {
+      return kDebugMode
+          ? 'ca-app-pub-3940256099942544/1712485313'
+          : _iosRewardedId;
     }
     return '';
   }
@@ -34,6 +36,10 @@ class AdService {
   /// Initialize the Mobile Ads SDK
   Future<void> initialize() async {
     if (kIsWeb) return; // Ads not supported on web
+    if (_rewardedAdUnitId.isEmpty) {
+      debugPrint('AdMob kimliği yok, reklamlar kapalı');
+      return;
+    }
 
     await MobileAds.instance.initialize();
     _loadRewardedAd();

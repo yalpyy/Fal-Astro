@@ -9,6 +9,7 @@ import '../../providers/theme_provider.dart';
 import '../../providers/locale_provider.dart';
 import '../../providers/subscription_provider.dart';
 import '../../router/route_names.dart';
+import '../../widgets/common/fal_icon.dart';
 
 /// Premium profile screen
 class ProfileScreen extends ConsumerWidget {
@@ -44,7 +45,7 @@ class ProfileScreen extends ConsumerWidget {
             // Premium Upgrade Card (if not premium)
             if (!subscriptionState.isPremium) ...[
               _PremiumUpgradeCard(
-                onTap: () => context.pushNamed(RouteNames.shop),
+                onTap: () => context.pushNamed(RouteNames.premium),
               ),
               const SizedBox(height: PremiumSpacing.lg),
             ],
@@ -111,6 +112,12 @@ class ProfileScreen extends ConsumerWidget {
               title: 'Hesap',
               icon: '👤',
               children: [
+                if (profileState.isAdmin)
+                  _PremiumSettingsTile(
+                    icon: '🛡️',
+                    title: 'Admin Paneli',
+                    onTap: () => context.goNamed(RouteNames.admin),
+                  ),
                 _PremiumSettingsTile(
                   icon: '🚪',
                   title: 'Çıkış Yap',
@@ -279,7 +286,7 @@ class _PremiumProfileHeader extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [
             PremiumColors.primaryPurple.withOpacity(0.15),
-            PremiumColors.accentCyan.withOpacity(0.08),
+            PremiumColors.primaryPurple.withOpacity(0.08),
           ],
         ),
         borderRadius: BorderRadius.circular(PremiumRadius.xl),
@@ -305,22 +312,13 @@ class _PremiumProfileHeader extends StatelessWidget {
                           ? [PremiumColors.premiumGold, PremiumColors.premiumGoldDark]
                           : [PremiumColors.primaryPurple, PremiumColors.accentCyan],
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: isPremium
-                            ? PremiumColors.premiumGold.withOpacity(0.4)
-                            : PremiumColors.primaryPurple.withOpacity(0.4),
-                        blurRadius: 20,
-                        spreadRadius: 4,
-                      ),
-                    ],
                   ),
                   child: CircleAvatar(
                     radius: 48,
                     backgroundColor: PremiumColors.cardBackground,
                     backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl!) : null,
                     child: avatarUrl == null
-                        ? const Text('🌙', style: TextStyle(fontSize: 40))
+                        ? const FalIcon('🌙', size: 40)
                         : null,
                   ),
                 ),
@@ -448,13 +446,6 @@ class _PremiumUpgradeCard extends StatelessWidget {
           border: Border.all(
             color: PremiumColors.premiumGold.withOpacity(0.3),
           ),
-          boxShadow: [
-            BoxShadow(
-              color: PremiumColors.premiumGold.withOpacity(0.15),
-              blurRadius: 20,
-              spreadRadius: 2,
-            ),
-          ],
         ),
         child: Row(
           children: [
@@ -464,7 +455,7 @@ class _PremiumUpgradeCard extends StatelessWidget {
                 color: PremiumColors.premiumGold.withOpacity(0.2),
                 borderRadius: BorderRadius.circular(PremiumRadius.lg),
               ),
-              child: const Text('👑', style: TextStyle(fontSize: 28)),
+              child: const FalIcon('👑', size: 28),
             ),
             const SizedBox(width: PremiumSpacing.lg),
             Expanded(
@@ -534,7 +525,7 @@ class _PremiumSettingsSection extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Text(icon, style: const TextStyle(fontSize: 18)),
+                FalIcon(icon, size: 18),
                 const SizedBox(width: PremiumSpacing.sm),
                 Text(
                   title,
@@ -583,7 +574,7 @@ class _PremiumSettingsTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Text(icon, style: const TextStyle(fontSize: 20)),
+            FalIcon(icon, size: 20),
             const SizedBox(width: PremiumSpacing.md),
             Expanded(
               child: Column(

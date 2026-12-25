@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/loading/mystic_loading_overlay.dart';
+import '../../widgets/common/fal_icon.dart';
 
 /// Zodiac signs with Turkish names
 enum ZodiacSign {
@@ -440,7 +441,7 @@ class _ZodiacSelector extends StatelessWidget {
               value: sign,
               child: Row(
                 children: [
-                  Text(sign.symbol, style: const TextStyle(fontSize: 20)),
+                  FalIcon(sign.symbol, size: 20),
                   const SizedBox(width: 8),
                   Text(sign.turkishName),
                 ],

@@ -1,13 +1,17 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:video_player/video_player.dart'; // 1. EKLENDİ
+import 'package:go_router/go_router.dart';
+import '../../../core/services/social_auth_service.dart';
+import '../../../core/theme/premium_theme.dart';
+import '../../../core/utils/platform_utils.dart';
 import '../../providers/auth_provider.dart';
+import '../../router/route_names.dart';
 import '../../widgets/common/loading_overlay.dart';
-import 'widgets/apple_sign_in_button.dart';
-import 'widgets/google_sign_in_button.dart';
+import '../../widgets/common/star_field.dart';
 import 'widgets/email_sign_in_form.dart';
 
-/// Authentication screen
+/// Giriş ekranı: Apple, Google ya da e-posta. Metinler onaylanmadan giriş açılmaz.
 class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key});
 
@@ -16,204 +20,248 @@ class AuthScreen extends ConsumerStatefulWidget {
 }
 
 class _AuthScreenState extends ConsumerState<AuthScreen> {
-  bool _showEmailForm = false;
-  late VideoPlayerController _videoController; // 2. Video Controller Tanımlandı
+  bool _accepted = false;
+  bool _showEmail = false;
+  bool _busy = false;
 
-  @override
-  void initState() {
-    super.initState();
-    // 3. Video Başlatma Ayarları
-    _videoController = VideoPlayerController.asset("assets/videos/login_bg.mp4")
-      ..initialize().then((_) {
-        // Video yüklendiğinde:
-        _videoController.setLooping(true); // Sürekli döngü
-        _videoController.setVolume(0.0);   // Sessiz
-        _videoController.play();           // Oynat
-        setState(() {}); // Ekranı güncelle ki video görünsün
+  void _toast(String text) => ScaffoldMessenger.of(context)
+      .showSnackBar(SnackBar(content: Text(text)));
+
+  Future<void> _continue(Future<void> Function() action) async {
+    if (!_accepted) {
+      _toast('Devam etmek için aşağıdaki metinleri onayla.');
+      return;
+    }
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await action();
+    } catch (e) {
+      debugPrint('Sosyal giriş: $e');
+      if (mounted) _toast('Giriş tamamlanamadı. Lütfen tekrar dene.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _apple() => _continue(() async {
+        if (ref.read(authProvider).isUnconfigured) {
+          _toast('Giriş bu önizlemede kapalı.');
+          return;
+        }
+        await SocialAuthService.instance.signInWithApple();
       });
-  }
 
-  @override
-  void dispose() {
-    _videoController.dispose(); // 4. Hafıza Sızıntısını Önle
-    super.dispose();
-  }
+  Future<void> _google() => _continue(() async {
+        if (!SocialAuthService.isGoogleConfigured) {
+          _toast('Google ile giriş henüz açık değil.');
+          return;
+        }
+        await SocialAuthService.instance.signInWithGoogle();
+      });
 
   @override
   Widget build(BuildContext context) {
-    final authState = ref.watch(authProvider);
-    // Arkaplan koyu olacağı için colorScheme'i birazdan manuel override edeceğiz veya
-    // yazı renklerini beyaza çekeceğiz.
-    final colorScheme = Theme.of(context).colorScheme;
+    final auth = ref.watch(authProvider);
+    final showApple = PlatformUtils.isApplePlatform || auth.isUnconfigured;
 
     return Scaffold(
-      // Klavye açılınca video sıkışmasın diye resize false yapıyoruz
-      resizeToAvoidBottomInset: false, 
-      backgroundColor: Colors.black, // Video yüklenene kadar siyah kalsın
-      
-      // 5. STACK YAPISI: Katmanlar üst üste biner
-      body: Stack(
-        children: [
-          // KATMAN 1 (EN ARKA): Video Player
-          if (_videoController.value.isInitialized)
-            SizedBox.expand(
-              child: FittedBox(
-                fit: BoxFit.cover, // Ekranı kapla (crop yaparak)
-                child: SizedBox(
-                  width: _videoController.value.size.width,
-                  height: _videoController.value.size.height,
-                  child: VideoPlayer(_videoController),
-                ),
-              ),
-            )
-          else
-            Container(color: Colors.black), // Yüklenirken siyah ekran
-
-          // KATMAN 2 (ORTA): Siyah Perde (Overlay)
-          // Yazılar video üstünde okunsun diye %60 siyahlık
-          Container(
-            color: Colors.black.withOpacity(0.6), 
-          ),
-
-          // KATMAN 3 (EN ÖN): Senin Orijinal İçeriğin
-          // Positioned.fill kullanarak tüm ekranı kaplamasını sağlıyoruz
-          Positioned.fill(
-            child: LoadingOverlay(
-              isLoading: authState.isLoading,
-              child: SafeArea(
+      backgroundColor: PremiumColors.backgroundDark,
+      body: LoadingOverlay(
+        // Giriş yapıldıysa profil gelene kadar bekletir
+        isLoading: _busy || auth.isLoading || auth.isAuthenticated,
+        child: Stack(
+          children: [
+            const Positioned.fill(child: StarField()),
+            SafeArea(
+              child: Center(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const SizedBox(height: 40),
-
-                      // Logo
-                      Icon(
-                        Icons.auto_awesome,
-                        size: 80,
-                        // Arkaplan koyu olduğu için rengi parlatıyoruz
-                        color: Colors.white, 
-                      ),
-                      const SizedBox(height: 24),
-
-                      // Title
-                      Text(
-                        'Fal & Astro',
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              // Koyu zemin üzerine beyaz yazı
-                              color: Colors.white, 
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 440),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Center(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(26),
+                            child: Image.asset(
+                              'assets/icon/app_icon_1024.png',
+                              width: 108,
+                              cacheWidth: 324,
                             ),
-                      ),
-                      const SizedBox(height: 8),
-
-                      // Subtitle
-                      Text(
-                        'Kişisel kahve falı ve astroloji yorumları',
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                              // Hafif gri-beyaz
-                              color: Colors.white70, 
-                            ),
-                      ),
-                      const SizedBox(height: 48),
-
-                      // Error message
-                      if (authState.error != null) ...[
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            // Hata kutusunu biraz şeffaf yapalım
-                            color: colorScheme.errorContainer.withOpacity(0.9), 
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.error_outline,
-                                color: colorScheme.error,
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  authState.error!,
-                                  style: TextStyle(color: colorScheme.error),
-                                ),
-                              ),
-                              IconButton(
-                                icon: const Icon(Icons.close),
-                                onPressed: () =>
-                                    ref.read(authProvider.notifier).clearError(),
-                              ),
-                            ],
                           ),
                         ),
                         const SizedBox(height: 24),
-                      ],
-
-                      // Apple Sign In (iOS only)
-                      const AppleSignInButton(),
-                      const SizedBox(height: 12),
-
-                      // Google Sign In
-                      const GoogleSignInButton(),
-                      const SizedBox(height: 16),
-
-                      // Divider
-                      Row(
-                        children: [
-                          const Expanded(child: Divider(color: Colors.white24)),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                        const Text(
+                          'Fincanın seni bekliyor',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: 'Lora',
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                            fontSize: 30,
+                            height: 1.15,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        const Text(
+                          'Fallarını saklamak için giriş yap.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: PremiumColors.textSecondary,
+                            fontSize: 16,
+                          ),
+                        ),
+                        const SizedBox(height: 32),
+                        if (auth.error != null) ...[
+                          Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF5A1D4A),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
                             child: Text(
-                              'veya',
-                              style: TextStyle(color: Colors.white70),
+                              auth.error!,
+                              style: const TextStyle(color: Colors.white),
                             ),
                           ),
-                          const Expanded(child: Divider(color: Colors.white24)),
+                          const SizedBox(height: 16),
                         ],
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Email toggle
-                      if (!_showEmailForm)
-                        OutlinedButton.icon(
-                          onPressed: () => setState(() => _showEmailForm = true),
-                          icon: const Icon(Icons.email_outlined, color: Colors.white),
-                          label: const Text(
-                            'E-posta ile devam et',
-                            style: TextStyle(color: Colors.white),
+                        if (showApple) ...[
+                          _SocialButton(
+                            label: 'Apple ile devam et',
+                            icon: const Icon(Icons.apple, size: 27, color: Colors.black),
+                            onTap: _apple,
                           ),
-                          style: OutlinedButton.styleFrom(
-                            side: BorderSide(color: Colors.white54),
-                          ),
-                        )
-                      else
-                        // Form widget'ını Container içine alıp okunurluğu artırabiliriz
-                        // veya direkt koyabiliriz. Şimdilik direkt koyuyorum.
-                        // NOT: EmailSignInForm içindeki yazı renklerinin de
-                        // koyu temaya uyumlu (beyaz) olması gerekebilir.
-                        const EmailSignInForm(),
-
-                      const SizedBox(height: 32),
-
-                      // Disclaimer
-                      Text(
-                        'Devam ederek Gizlilik Politikası ve Kullanım Koşullarını kabul etmiş olursunuz.',
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Colors.white38,
-                            ),
-                      ),
-                    ],
+                          const SizedBox(height: 12),
+                        ],
+                        _SocialButton(
+                          label: 'Google ile devam et',
+                          icon: Image.asset('assets/images/google.png', width: 21),
+                          onTap: _google,
+                        ),
+                        const SizedBox(height: 12),
+                        AnimatedSize(
+                          duration: PremiumDurations.normal,
+                          alignment: Alignment.topCenter,
+                          child: _showEmail
+                              ? Padding(
+                                  padding: const EdgeInsets.only(top: 8),
+                                  child: EmailSignInForm(accepted: _accepted),
+                                )
+                              : SizedBox(
+                                  width: double.infinity,
+                                  height: 54,
+                                  child: OutlinedButton(
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: Colors.white,
+                                      side: const BorderSide(
+                                        color: PremiumColors.primaryPurple,
+                                      ),
+                                      shape: const StadiumBorder(),
+                                      textStyle: _buttonText,
+                                    ),
+                                    onPressed: () =>
+                                        setState(() => _showEmail = true),
+                                    child: const Text('E-posta ile devam et'),
+                                  ),
+                                ),
+                        ),
+                        const SizedBox(height: 18),
+                        _consent(),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _consent() {
+    const link = TextStyle(
+      color: Colors.white,
+      decoration: TextDecoration.underline,
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Checkbox(
+          value: _accepted,
+          activeColor: PremiumColors.premiumGold,
+          checkColor: PremiumColors.backgroundDark,
+          onChanged: (v) => setState(() => _accepted = v ?? false),
+        ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Text.rich(
+              TextSpan(
+                style: const TextStyle(
+                  color: PremiumColors.textSecondary,
+                  fontSize: 14,
+                  height: 1.4,
+                ),
+                children: [
+                  TextSpan(
+                    text: 'KVKK aydınlatma metnini',
+                    style: link,
+                    recognizer: TapGestureRecognizer()
+                      ..onTap = () => context.pushNamed(RouteNames.privacyPolicy),
+                  ),
+                  const TextSpan(text: ' okudum, '),
+                  TextSpan(
+                    text: 'kullanım koşullarını',
+                    style: link,
+                    recognizer: TapGestureRecognizer()
+                      ..onTap = () => context.pushNamed(RouteNames.termsOfService),
+                  ),
+                  const TextSpan(text: ' kabul ediyorum.'),
+                ],
+              ),
+            ),
           ),
-        ],
+        ),
+      ],
+    );
+  }
+}
+
+const _buttonText = TextStyle(
+  fontFamily: 'Figtree',
+  fontSize: 17,
+  fontWeight: FontWeight.w600,
+);
+
+class _SocialButton extends StatelessWidget {
+  final String label;
+  final Widget icon;
+  final VoidCallback onTap;
+
+  const _SocialButton({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 54,
+      child: FilledButton.icon(
+        style: FilledButton.styleFrom(
+          backgroundColor: Colors.white,
+          foregroundColor: Colors.black,
+          shape: const StadiumBorder(),
+          textStyle: _buttonText,
+        ),
+        onPressed: onTap,
+        icon: icon,
+        label: Text(label),
       ),
     );
   }

@@ -44,6 +44,7 @@ class RouteNames {
 
   // V2 Features
   static const String dreams = 'dreams';
+  static const String tarot = 'tarot';
   static const String shop = 'shop';
   static const String achievements = 'achievements';
   static const String synastry = 'synastry';
@@ -96,6 +97,7 @@ class RoutePaths {
 
   // V2 Features
   static const String dreams = '/dreams';
+  static const String tarot = '/tarot';
   static const String shop = '/shop';
   static const String achievements = '/achievements';
   static const String synastry = '/synastry';

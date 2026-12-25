@@ -252,13 +252,6 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: colorScheme.primary.withOpacity(0.2),
-                            blurRadius: 20,
-                            spreadRadius: 2,
-                          ),
-                        ],
                       ),
                       child: CircleAvatar(
                         radius: 58,

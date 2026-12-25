@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../providers/locale_provider.dart';
 import '../../router/route_names.dart';
+import '../../widgets/common/fal_icon.dart';
 
 /// System settings state
 class SystemSettings {
@@ -97,7 +98,7 @@ class SettingsScreen extends ConsumerWidget {
     final locale = ref.watch(localeProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D1A),
+      backgroundColor: const Color(0xFF170E45),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -133,7 +134,7 @@ class SettingsScreen extends ConsumerWidget {
                     _buildSettingsCard([
                       _SettingsToggleItem(
                         icon: Icons.volume_up,
-                        iconColor: const Color(0xFF4A9DFF),
+                        iconColor: const Color(0xFF7FA3F0),
                         title: 'Ses',
                         value: systemSettings.soundEnabled,
                         onChanged: (value) {
@@ -142,7 +143,7 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                       _SettingsToggleItem(
                         icon: Icons.vibration,
-                        iconColor: const Color(0xFFFF9500),
+                        iconColor: const Color(0xFFFFD76A),
                         title: 'Titreşim',
                         value: systemSettings.vibrationEnabled,
                         onChanged: (value) {
@@ -168,7 +169,7 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                       _SettingsToggleItem(
                         icon: Icons.campaign,
-                        iconColor: const Color(0xFFFF9500),
+                        iconColor: const Color(0xFFFFD76A),
                         title: 'Kampanya ve İndirimler',
                         value: notificationSettings.campaignNotifications,
                         onChanged: (value) {
@@ -185,25 +186,25 @@ class SettingsScreen extends ConsumerWidget {
                     _buildSettingsCard([
                       _SettingsNavigationItem(
                         icon: Icons.star,
-                        iconColor: const Color(0xFFFFD700),
+                        iconColor: const Color(0xFFFFD76A),
                         title: 'Bizi Değerlendir',
                         onTap: () => _rateApp(),
                       ),
                       _SettingsNavigationItem(
                         icon: Icons.chat_bubble,
-                        iconColor: const Color(0xFF4A9DFF),
+                        iconColor: const Color(0xFF7FA3F0),
                         title: 'Bize Yazın',
                         onTap: () => _contactUs(),
                       ),
                       _SettingsNavigationItem(
                         icon: Icons.account_balance,
-                        iconColor: const Color(0xFF4ADE80),
+                        iconColor: const Color(0xFF8CC48A),
                         title: 'Kredi Geçmişi',
                         onTap: () => context.pushNamed(RouteNames.creditHistory),
                       ),
                       _SettingsNavigationItem(
                         icon: Icons.workspace_premium,
-                        iconColor: const Color(0xFFFFD700),
+                        iconColor: const Color(0xFFFFD76A),
                         title: 'Premium Ol!',
                         isEmoji: true,
                         onTap: () => context.pushNamed(RouteNames.shop),
@@ -218,7 +219,7 @@ class SettingsScreen extends ConsumerWidget {
                     _buildSettingsCard([
                       _SettingsNavigationItem(
                         icon: Icons.language,
-                        iconColor: const Color(0xFF4A9DFF),
+                        iconColor: const Color(0xFF7FA3F0),
                         title: 'Dil',
                         subtitle: locale.languageCode == 'tr' ? 'Türkçe' : 'English',
                         onTap: () => _showLanguageDialog(context, ref),
@@ -233,7 +234,7 @@ class SettingsScreen extends ConsumerWidget {
                     _buildSettingsCard([
                       _SettingsNavigationItem(
                         icon: Icons.privacy_tip,
-                        iconColor: const Color(0xFF9B59B6),
+                        iconColor: const Color(0xFF8B7BFF),
                         title: 'Gizlilik Politikası',
                         onTap: () => context.pushNamed(RouteNames.privacyPolicy),
                       ),
@@ -278,7 +279,7 @@ class SettingsScreen extends ConsumerWidget {
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: const Color(0xFF1A1A2E),
+            color: const Color(0xFF211658),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: Colors.white.withOpacity(0.1),
@@ -308,7 +309,7 @@ class SettingsScreen extends ConsumerWidget {
   Widget _buildSettingsCard(List<Widget> children) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1A2E),
+        color: const Color(0xFF211658),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: Colors.white.withOpacity(0.1),
@@ -357,7 +358,7 @@ class SettingsScreen extends ConsumerWidget {
   void _showLanguageDialog(BuildContext context, WidgetRef ref) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A1A2E),
+      backgroundColor: const Color(0xFF211658),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -457,8 +458,8 @@ class _SettingsToggleItem extends StatelessWidget {
           Switch(
             value: value,
             onChanged: onChanged,
-            activeColor: const Color(0xFF4ADE80),
-            activeTrackColor: const Color(0xFF4ADE80).withOpacity(0.3),
+            activeColor: const Color(0xFF8CC48A),
+            activeTrackColor: const Color(0xFF8CC48A).withOpacity(0.3),
             inactiveThumbColor: Colors.white.withOpacity(0.8),
             inactiveTrackColor: Colors.white.withOpacity(0.2),
           ),
@@ -499,7 +500,7 @@ class _SettingsNavigationItem extends StatelessWidget {
                 width: 40,
                 height: 40,
                 child: Center(
-                  child: Text('👑', style: const TextStyle(fontSize: 24)),
+                  child: FalIcon('👑', size: 24),
                 ),
               )
             else
@@ -571,12 +572,12 @@ class _LanguageOption extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         decoration: BoxDecoration(
           color: isSelected
-              ? const Color(0xFF4A9DFF).withOpacity(0.15)
+              ? const Color(0xFF7FA3F0).withOpacity(0.15)
               : Colors.white.withOpacity(0.05),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected
-                ? const Color(0xFF4A9DFF)
+                ? const Color(0xFF7FA3F0)
                 : Colors.white.withOpacity(0.1),
             width: isSelected ? 2 : 1,
           ),
@@ -597,7 +598,7 @@ class _LanguageOption extends StatelessWidget {
             if (isSelected)
               const Icon(
                 Icons.check_circle,
-                color: Color(0xFF4A9DFF),
+                color: Color(0xFF7FA3F0),
                 size: 24,
               ),
           ],

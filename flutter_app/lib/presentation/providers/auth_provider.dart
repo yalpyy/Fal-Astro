@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../core/errors/failures.dart';
+import '../../core/services/purchase_service.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../env/env.dart';
 
@@ -106,8 +108,14 @@ class AuthNotifier extends StateNotifier<AuthState> {
       } else if (authState.event == AuthChangeEvent.signedOut) {
         state = const AuthState(status: AuthStatus.unauthenticated);
       }
+    }, onError: (Object e) {
+      debugPrint('Auth stream error: $e');
     });
   }
+
+  String _errorMessage(Object e) => e is Failure
+      ? e.message
+      : 'Bir sorun oluştu. Bağlantınızı kontrol edip tekrar deneyin.';
 
   Future<void> signInWithEmail(String email, String password) async {
     if (_authRepository == null) {
@@ -125,7 +133,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     } catch (e) {
       state = AuthState(
         status: AuthStatus.unauthenticated,
-        error: e.toString(),
+        error: _errorMessage(e),
       );
     }
   }
@@ -151,7 +159,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     } catch (e) {
       state = AuthState(
         status: AuthStatus.unauthenticated,
-        error: e.toString(),
+        error: _errorMessage(e),
       );
     }
   }
@@ -169,7 +177,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     } catch (e) {
       state = AuthState(
         status: AuthStatus.unauthenticated,
-        error: e.toString(),
+        error: _errorMessage(e),
       );
     }
   }
@@ -190,7 +198,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     } catch (e) {
       state = AuthState(
         status: AuthStatus.unauthenticated,
-        error: e.toString(),
+        error: _errorMessage(e),
       );
     }
   }
@@ -204,7 +212,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     try {
       await _authRepository.sendPasswordResetEmail(email);
     } catch (e) {
-      state = state.copyWith(error: e.toString());
+      state = state.copyWith(error: _errorMessage(e));
     }
   }
 
@@ -227,7 +235,17 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
 /// Auth state provider
 final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
-  return AuthNotifier(ref.watch(authRepositoryProvider));
+  final notifier = AuthNotifier(ref.watch(authRepositoryProvider));
+  // Satın alımlar oturum açan hesaba yazılsın
+  String? linked;
+  final remove = notifier.addListener((state) {
+    final id = state.isAuthenticated ? state.user?.id : null;
+    if (id == linked) return;
+    linked = id;
+    PurchaseService.instance.setUser(id);
+  });
+  ref.onDispose(remove);
+  return notifier;
 });
 
 /// Is authenticated provider

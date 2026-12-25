@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../providers/auth_provider.dart';
+import '../../router/route_names.dart';
 
 /// Admin statistics provider
 final adminStatsProvider = FutureProvider<Map<String, dynamic>>((ref) async {
@@ -73,6 +75,11 @@ class AdminPanelScreen extends ConsumerWidget {
         title: const Text('Admin Paneli'),
         centerTitle: true,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.home_outlined),
+            onPressed: () => context.goNamed(RouteNames.home),
+            tooltip: 'Uygulamaya dön',
+          ),
           IconButton(
             icon: const Icon(Icons.refresh),
             onPressed: () => ref.invalidate(adminStatsProvider),
