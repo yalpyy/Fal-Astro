@@ -137,12 +137,14 @@ class AuthRepository {
   /// Delete account
   Future<void> deleteAccount() async {
     try {
-      // Note: This requires a server-side function or admin API
-      // For now, just sign out
-      await signOut();
-    } on AuthException catch (e) {
-      throw AuthFailure(_mapAuthError(e.message));
+      await _client.functions.invoke('delete-account');
+    } catch (_) {
+      throw const AuthFailure(
+        'Hesabın silinemedi. Bağlantını kontrol edip tekrar dene.',
+      );
     }
+    // Hesap artık yok, yalnızca bu cihazdaki oturum kapatılır
+    await _client.auth.signOut(scope: SignOutScope.local);
   }
 
   /// Refresh session

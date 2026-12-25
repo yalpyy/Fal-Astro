@@ -37,6 +37,8 @@ class PurchaseService {
     StoreOffer('40 fal hakkı', '000 TL'),
   ];
 
+  static const purchased = 'Satın alma tamamlandı.';
+
   bool _ready = false;
   bool get isAvailable => _ready;
 
@@ -106,7 +108,7 @@ class PurchaseService {
         price: product.price,
         currency: product.currencyCode,
       ));
-      return 'Satın alma tamamlandı.';
+      return purchased;
     } on PlatformException catch (e) {
       return PurchasesErrorHelper.getErrorCode(e) ==
               PurchasesErrorCode.purchaseCancelledError

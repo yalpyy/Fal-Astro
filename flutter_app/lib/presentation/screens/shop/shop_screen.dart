@@ -82,7 +82,7 @@ class ShopScreen extends ConsumerWidget {
                   for (final offer in offers)
                     _OfferRow(
                       offer: offer,
-                      onTap: () => _handlePurchase(context, offer),
+                      onTap: () => _handlePurchase(context, ref, offer),
                     ),
                   if (!PurchaseService.instance.isAvailable)
                     const Text(
@@ -109,11 +109,20 @@ class ShopScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _handlePurchase(BuildContext context, StoreOffer offer) async {
+  Future<void> _handlePurchase(
+      BuildContext context, WidgetRef ref, StoreOffer offer) async {
     final message = await PurchaseService.instance.buy(offer);
     if (!context.mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
+
+    // Krediyi sunucu yazar, bildirimin ulaşması birkaç saniye sürebilir
+    if (message != PurchaseService.purchased) return;
+    for (final wait in const [2, 4, 8]) {
+      await Future<void>.delayed(Duration(seconds: wait));
+      if (!context.mounted) return;
+      ref.invalidate(profileProvider);
+    }
   }
 
   Future<void> _showAdRewardDialog(BuildContext context, WidgetRef ref) async {

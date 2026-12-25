@@ -233,28 +233,41 @@ class ProfileScreen extends ConsumerWidget {
   void _confirmDeleteAccount(BuildContext context, WidgetRef ref) {
     showDialog(
       context: context,
-      builder: (context) => _PremiumDialog(
+      builder: (dialogContext) => _PremiumDialog(
         title: 'Hesabı Sil',
         content: Text(
-          'Hesabınızı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.',
+          'Fallarınız, fotoğraflarınız ve kalan fal haklarınız kalıcı olarak silinir. Bu işlem geri alınamaz.\n\n'
+          'Pro üyeliğiniz varsa ödeme devam eder. Önce App Store ya da Google Play abonelik ayarlarından iptal edin.',
           style: TextStyle(color: PremiumColors.textSecondary),
         ),
         actions: [
           _PremiumDialogButton(
             label: 'İptal',
-            onTap: () => Navigator.pop(context),
+            onTap: () => Navigator.pop(dialogContext),
           ),
           _PremiumDialogButton(
             label: 'Hesabı Sil',
             isDestructive: true,
             onTap: () {
-              ref.read(authProvider.notifier).deleteAccount();
-              Navigator.pop(context);
+              Navigator.pop(dialogContext);
+              _deleteAccount(context, ref);
             },
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(const SnackBar(
+      content: Text('Hesabınız siliniyor...'),
+      duration: Duration(minutes: 1),
+    ));
+    final error = await ref.read(authProvider.notifier).deleteAccount();
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(error ?? 'Hesabınız silindi.')));
   }
 }
 

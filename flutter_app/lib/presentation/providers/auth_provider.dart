@@ -223,10 +223,16 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = const AuthState(status: AuthStatus.unauthenticated);
   }
 
-  Future<void> deleteAccount() async {
-    if (_authRepository == null) return;
-    await _authRepository.deleteAccount();
+  /// Silinemezse gösterilecek mesajı döner, oturum açık kalır
+  Future<String?> deleteAccount() async {
+    if (_authRepository == null) return 'Önizlemede hesap silinemez.';
+    try {
+      await _authRepository.deleteAccount();
+    } catch (e) {
+      return _errorMessage(e);
+    }
     state = const AuthState(status: AuthStatus.unauthenticated);
+    return null;
   }
 
   void clearError() {
